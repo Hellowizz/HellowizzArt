@@ -1,0 +1,19 @@
+.mouse-star {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  animation: mouse-star-fade 0.9s ease-out forwards;
+}
+
+@keyframes mouse-star-fade {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 24px)) scale(1) rotate(120deg);
+  }
+}

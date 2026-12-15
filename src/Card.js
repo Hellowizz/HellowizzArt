@@ -71,8 +71,6 @@ export default function Card () {
 
 			<div style={{ margin: '20px' }}/>
 
-			
-
 		</div>
 	)
 }

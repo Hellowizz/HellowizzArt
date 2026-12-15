@@ -6,6 +6,7 @@ import { useMediaQuery } from 'react-responsive'
 /* IMPORTS */
 import Card from './Card.js';
 import BackGround from './DrawingSection.js';
+import MouseStars from './MouseStars.js';
 
 /* IMAGES PHONE */
 import img1 from './img/water.webp';
@@ -44,6 +45,7 @@ function App() {
 	return (
 		<div className="App">
 			<Card />
+			<MouseStars />
 			<BackGround tabImgs={isTablet ? tabOfImgsPhone : tabOfImgsDesktop} duration={6} isTablet={isTablet} />
 		</div>
 	);
