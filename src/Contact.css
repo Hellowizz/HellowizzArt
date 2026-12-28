@@ -12,9 +12,10 @@
 }
 
 .contact-button {
-	display: inline-flex;
-	align-items: center;
 	margin-top: 20px;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 6px;
 }
 
 .contact-button:hover,
@@ -31,40 +32,6 @@
 .contact-action:disabled {
 	opacity: .4;
 	cursor: default;
-}
-
-/* Étoiles de chaque côté du texte, même forme que celles de la souris.
-   En SVG plutôt qu'en clip-path, qui couperait aussi le halo. */
-.contact-button::before,
-.contact-button::after {
-	content: '';
-	width: 16px;
-	height: 16px;
-	background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='white' d='M50 0 61 39 100 50 61 61 50 100 39 61 0 50 39 39z'/%3E%3C/svg%3E");
-	filter: drop-shadow(0 0 4px rgba(226, 239, 240, 0.8));
-}
-
-.contact-button::before {
-	margin-right: 12px;
-}
-
-.contact-button::after {
-	margin-left: 12px;
-}
-
-/* Au survol, les étoiles tournent sur elles-mêmes, en miroir */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-	.contact-button:hover::before {
-		animation: star-spin 2s linear infinite;
-	}
-
-	.contact-button:hover::after {
-		animation: star-spin 2s linear infinite reverse;
-	}
-}
-
-@keyframes star-spin {
-	to { transform: rotate(360deg); }
 }
 
 .contact-form {
