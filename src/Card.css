@@ -22,6 +22,13 @@
 	text-shadow: 0 0 4px rgba(226, 239, 240, 0.5);
 	z-index: 20;
 	width: 100%;
+	transition: opacity .4s, visibility .4s;
+}
+
+/* Interface masquée pour voir les dessins (voir EyeButton.js) */
+.card-container-hidden {
+	opacity: 0;
+	visibility: hidden;
 }
 
 /* Passage entre les liens et le formulaire : l'un sort en fondu vers le bas,
@@ -77,17 +84,63 @@
 }
 
 /* Trois étoiles de chaque côté, de plus en plus grandes vers le texte */
-.card-follow::before,
-.card-follow::after {
-	content: '';
-	width: 58px;
-	height: 20px;
-	background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 116 40'%3E%3Cpath fill='white' d='M8 12l1.76 6.24 6.24 1.76 -6.24 1.76 -1.76 6.24 -1.76 -6.24 -6.24 -1.76 6.24 -1.76zM46 8l2.64 9.36 9.36 2.64 -9.36 2.64 -2.64 9.36 -2.64 -9.36 -9.36 -2.64 9.36 -2.64zM96 0l4.4 15.6 15.6 4.4 -15.6 4.4 -4.4 15.6 -4.4 -15.6 -15.6 -4.4 15.6 -4.4z'/%3E%3C/svg%3E");
+.section-stars {
+	display: flex;
+	align-items: center;
+	gap: 9px;
 	filter: drop-shadow(0 0 4px rgba(226, 239, 240, 0.8));
 }
 
-.card-follow::after {
-	transform: scaleX(-1);
+.section-stars-left {
+	flex-direction: row-reverse;
+}
+
+.section-star {
+	width: 20px;
+	height: 20px;
+	background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='white' d='M20 0l4.4 15.6 15.6 4.4 -15.6 4.4 -4.4 15.6 -4.4 -15.6 -15.6 -4.4 15.6 -4.4z'/%3E%3C/svg%3E");
+}
+
+.section-star:nth-child(2) {
+	width: 12px;
+	height: 12px;
+}
+
+.section-star:nth-child(3) {
+	width: 8px;
+	height: 8px;
+}
+
+/* Cycle de 3,5 s : chaque étoile fait un demi-tour en 1 s, de la plus proche du texte
+   à la plus éloignée, puis une pause de 0,5 s avant de recommencer.
+   L'étoile est symétrique : le retour de 180 à 0 degré ne se voit pas. */
+.card-follow-spinning .section-star {
+	animation: 3.5s ease-in-out infinite;
+}
+
+.card-follow-spinning .section-star:nth-child(1) { animation-name: star-spin-near; }
+.card-follow-spinning .section-star:nth-child(2) { animation-name: star-spin-middle; }
+.card-follow-spinning .section-star:nth-child(3) { animation-name: star-spin-far; }
+
+@keyframes star-spin-near {
+	0% { transform: rotate(0deg); }
+	28.57%, 100% { transform: rotate(180deg); }
+}
+
+@keyframes star-spin-middle {
+	0%, 28.57% { transform: rotate(0deg); }
+	57.14%, 100% { transform: rotate(180deg); }
+}
+
+@keyframes star-spin-far {
+	0%, 57.14% { transform: rotate(0deg); }
+	85.71%, 100% { transform: rotate(180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card-follow-spinning .section-star {
+		animation: none;
+	}
 }
 
 .text-follow {

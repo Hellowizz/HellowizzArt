@@ -17,11 +17,43 @@ import Tiktok from './img/icons/tiktok.svg';
 import Toyhouse from './img/icons/toyhouse.svg';
 import Lemoon from './img/icons/lemoon.svg';
 
-// Titre de section, entouré de trois étoiles de chaque côté (voir Card.css)
-function SectionTitle ({ children }) {
+// Trois étoiles, de la plus proche du texte (grande) à la plus éloignée (petite)
+function Stars ({ side }) {
 	return (
-		<div className="card-follow">
-			<div className="text-follow">{children}</div>
+		<div className={`section-stars section-stars-${side}`} aria-hidden="true">
+			<span className="section-star" />
+			<span className="section-star" />
+			<span className="section-star" />
+		</div>
+	);
+}
+
+// Titre entouré d'étoiles, suivi de ses icônes. Survoler une icône fait tourner
+// les étoiles du titre l'une après l'autre (voir Card.css).
+function Section ({ title, children }) {
+	const [spinning, setSpinning] = useState(false);
+	const hovered = useRef(false);
+
+	const onPointerOver = (e) => {
+		hovered.current = e.pointerType === 'mouse' && e.target.closest('a') !== null;
+		if (hovered.current) setSpinning(true);
+	};
+
+	// On ne s'arrête qu'en fin de cycle, pour ne pas couper une rotation en cours
+	const onAnimationIteration = () => {
+		if (!hovered.current) setSpinning(false);
+	};
+
+	return (
+		<div>
+			<div className={`card-follow${spinning ? ' card-follow-spinning' : ''}`} onAnimationIteration={onAnimationIteration}>
+				<Stars side="left" />
+				<div className="text-follow">{title}</div>
+				<Stars side="right" />
+			</div>
+			<div className="card-icon" onPointerOver={onPointerOver} onPointerLeave={() => { hovered.current = false; }}>
+				{children}
+			</div>
 		</div>
 	);
 }
@@ -29,7 +61,7 @@ function SectionTitle ({ children }) {
 // Durée du fondu de sortie, identique à celle de panel-out dans Card.css
 const FADE_MS = 300;
 
-export default function Card ({ contactOpen, onContactOpen, onContactClose }) {
+export default function Card ({ hidden, contactOpen, onContactOpen, onContactClose }) {
 	const isMobile = useMediaQuery({ maxDeviceWidth: 580 });
 
 	const [leaving, setLeaving] = useState(false);
@@ -65,7 +97,7 @@ export default function Card ({ contactOpen, onContactOpen, onContactClose }) {
 	const panelClass = `card-panel${leaving ? ' card-panel-leaving' : ''}`;
 
 	return (
-		<div className="card-container">
+		<div className={`card-container${hidden ? ' card-container-hidden' : ''}`}>
 			<div ref={titleRef}><ShiningTitle /></div>
 
 			{contactOpen ? (
@@ -78,28 +110,22 @@ export default function Card ({ contactOpen, onContactOpen, onContactClose }) {
 				<button type="button" className="contact-button" onClick={() => switchTo(onContactOpen)}>contactez-moi</button>
 			</div>
 
-			<SectionTitle>Lire mon webtoon sur</SectionTitle>
-
-			<div className="card-icon">
+			<Section title="Lire mon webtoon sur">
 				<IconLink name="webtoon" href="https://www.webtoons.com/fr/challenge/linked-haters/list?title_no=461285" src={Webtoon} height={isMobile ? '25px' : '33px'} />
 				<IconLink name="mangadraft" href="https://www.mangadraft.com/user/hellowizz" src={MangaDraft} height={isMobile ? '15px' : '30px'} />
 				<IconLink name="lemoon" href="https://lemoon.io/series/1685466737-linked-haters" src={Lemoon} height={isMobile ? '15px' : '30px'} />
-			</div>
+			</Section>
 
-			<SectionTitle>Réseaux sociaux</SectionTitle>
-
-			<div className="card-icon">
+			<Section title="Réseaux sociaux">
 				<IconLink name="instagram" href="https://www.instagram.com/hellowizzu/" src={Instagram} height={isMobile ? '25px' : '40px'} />
 				<IconLink name="bluesky" href="https://bsky.app/profile/hellowizz.bsky.social" src={'https://upload.wikimedia.org/wikipedia/commons/7/7a/Bluesky_Logo.svg'} height={isMobile ? '25px' : '40px'} imgStyle={{ filter: 'brightness(0) invert(1)' }} />
 				<IconLink name="youtube" href="https://www.youtube.com/channel/UCRhNX3kNMwxG5glSF5iAvLQ" src={Youtube} height={isMobile ? '19px' : '34px'} />
 				<IconLink name="tiktok" href="https://www.tiktok.com/@hellowizzu" src={Tiktok} height={isMobile ? '25px' : '40px'} />
-			</div>
+			</Section>
 
-			<SectionTitle>Références</SectionTitle>
-
-			<div className="card-icon">
+			<Section title="Références">
 				<IconLink name="toyhouse" href="https://toyhou.se/Hellowizz/characters/folder:all" src={Toyhouse} height={isMobile ? '25px' : '40px'} />
-			</div>
+			</Section>
 
 			<div style={{ margin: '20px' }}/>
 			</div>

@@ -12,6 +12,7 @@
 }
 
 .contact-button {
+	position: relative;
 	margin-top: 20px;
 	text-decoration: underline;
 	text-decoration-thickness: 2px;
@@ -21,6 +22,56 @@
 .contact-button:hover,
 .contact-action:hover:not(:disabled) {
 	text-shadow: 0 0 10px #ffffff;
+}
+
+/* Au survol, une étoile de chaque côté glisse en fondu vers le texte, puis tourne
+   sur elle-même en respirant comme les icônes (icon-breathe, voir Card.css).
+   L'animation est mise en pause hors survol : l'étoile garde son angle en s'effaçant. */
+@media (hover: hover) and (pointer: fine) {
+	.contact-button::before,
+	.contact-button::after {
+		content: '';
+		position: absolute;
+		top: calc(50% - 9px);
+		width: 18px;
+		height: 18px;
+		background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='white' d='M20 0l4.4 15.6 15.6 4.4 -15.6 4.4 -4.4 15.6 -4.4 -15.6 -15.6 -4.4 15.6 -4.4z'/%3E%3C/svg%3E");
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity .4s ease-out, translate .4s ease-out;
+		animation: contact-star-spin 4s linear .4s infinite, icon-breathe 2s ease-in-out .4s infinite;
+		animation-play-state: paused;
+	}
+
+	.contact-button::before {
+		right: 100%;
+		translate: -30px 0;
+	}
+
+	.contact-button::after {
+		left: 100%;
+		translate: 30px 0;
+	}
+
+	.contact-button:hover::before,
+	.contact-button:hover::after {
+		opacity: 1;
+		translate: 0 0;
+		animation-play-state: running;
+	}
+}
+
+@keyframes contact-star-spin {
+	to { rotate: 360deg; }
+}
+
+/* Animations réduites : simple fondu, sans mouvement */
+@media (prefers-reduced-motion: reduce) {
+	.contact-button::before,
+	.contact-button::after {
+		translate: 0 0;
+		animation: none;
+	}
 }
 
 .contact-button:focus-visible,

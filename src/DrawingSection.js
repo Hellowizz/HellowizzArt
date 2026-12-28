@@ -6,7 +6,7 @@ const pickNextId = (currentId, length) => {
   return random >= currentId ? random + 1 : random;
 };
 
-export default function DrawingSection({tabImgs, duration, isTablet}) {
+export default function DrawingSection({tabImgs, duration, isTablet, fullView}) {
   const [seconds, setSeconds] = useState(0);
   // 8 n'existe pas dans la liste desktop (6 images) : on borne l'index initial
   const [currentImgId, setCurrentImgId] = useState(() => Math.min(8, tabImgs.length - 1));
@@ -47,6 +47,6 @@ export default function DrawingSection({tabImgs, duration, isTablet}) {
   }, [seconds, nextImgId, timeAtTransition, imgIsInTransition, duration, isTablet, tabImgs]);
 
   return (
-    <div className="drawings-container" style={{ background : 'center/cover no-repeat url("' + tabImgs[currentImgId] + '")', opacity : imgIsInTransition ? '0' : '.3' }} />
+    <div className="drawings-container" style={{ background : 'center/cover no-repeat url("' + tabImgs[currentImgId] + '")', opacity : imgIsInTransition ? '0' : fullView ? '1' : '.3' }} />
   );
 };

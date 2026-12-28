@@ -8,6 +8,7 @@ import { useMediaQuery } from 'react-responsive'
 import Card from './Card.js';
 import BackGround from './DrawingSection.js';
 import MouseStars from './MouseStars.js';
+import EyeButton from './EyeButton.js';
 
 /* IMAGES PHONE */
 import img1 from './img/water.webp';
@@ -25,7 +26,6 @@ import img12 from './img/eillon.webp';
 import img13 from './img/faelin.webp';
 import img14 from './img/arlechiney.webp';
 import img15 from './img/loNathTome1.webp';
-import img16 from './img/kuraikinui.webp';
 
 /* IMAGES DESKTOP */
 import imgD1 from './img/kuraikinui.webp';
@@ -36,19 +36,21 @@ import imgD5 from './img/lorelaïm.webp';
 import imgD6 from './img/unKurai.webp';
 
 
-const tabOfImgsPhone = [img1, img2, img3, img4, img5, img6, img7, img8, img9, img10, img11, img12, img13, img14, img15, img16];
+const tabOfImgsPhone = [img1, img2, img3, img4, img5, img6, img7, img8, img9, img10, img11, img12, img13, img14, img15];
 
 const tabOfImgsDesktop = [imgD1, imgD2, imgD3, imgD4, imgD5, imgD6];
 
 function App() {
 	const isTablet = useMediaQuery({ maxDeviceWidth: 1024 });
 	const [contactOpen, setContactOpen] = useState(false);
+	const [drawingOnly, setDrawingOnly] = useState(false);
 
 	return (
 		<div className="App">
-			<Card contactOpen={contactOpen} onContactOpen={() => setContactOpen(true)} onContactClose={() => setContactOpen(false)} />
-			{!contactOpen && <MouseStars />}
-			<BackGround tabImgs={isTablet ? tabOfImgsPhone : tabOfImgsDesktop} duration={6} isTablet={isTablet} />
+			<Card hidden={drawingOnly} contactOpen={contactOpen} onContactOpen={() => setContactOpen(true)} onContactClose={() => setContactOpen(false)} />
+			{!contactOpen && !drawingOnly && <MouseStars />}
+			<BackGround tabImgs={isTablet ? tabOfImgsPhone : tabOfImgsDesktop} duration={6} isTablet={isTablet} fullView={drawingOnly} />
+			{!contactOpen && <EyeButton active={drawingOnly} onChange={setDrawingOnly} />}
 		</div>
 	);
 }
