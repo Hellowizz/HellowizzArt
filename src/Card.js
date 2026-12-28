@@ -4,6 +4,7 @@ import './Contact.css';
 import ShiningTitle from './ShiningTitle.js';
 import ContactForm from './ContactForm.js';
 import IconLink from './IconLink.js';
+import { preloadCharacters } from './characters.js';
 
 /* IMPORTS */
 import { useMediaQuery } from 'react-responsive'
@@ -16,6 +17,7 @@ import Youtube from './img/icons/youtube.svg';
 import Tiktok from './img/icons/tiktok.svg';
 import Toyhouse from './img/icons/toyhouse.svg';
 import Lemoon from './img/icons/lemoon.svg';
+import Profil from './img/icons/profil.svg';
 
 // Trois étoiles, de la plus proche du texte (grande) à la plus éloignée (petite)
 function Stars ({ side }) {
@@ -125,6 +127,7 @@ export default function Card ({ hidden, contactOpen, onContactOpen, onContactClo
 
 			<Section title="Références">
 				<IconLink name="toyhouse" href="https://toyhou.se/Hellowizz/characters/folder:all" src={Toyhouse} height={isMobile ? '25px' : '40px'} />
+				<IconLink name="Nosceoscenm" href="#nosceoscenm" onEnter={preloadCharacters} src={Profil} height={isMobile ? '25px' : '40px'} />
 			</Section>
 
 			<div style={{ margin: '20px' }}/>

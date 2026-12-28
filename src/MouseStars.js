@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import './MouseStars.css';
 
 // Couleurs des étoiles, tirées au hasard
-const COLORS = ['#ffffff', '#fff3a3', '#ffc2ea', '#a8e6ff'];
+export const COLORS = ['#ffffff', '#fff3a3', '#ffc2ea', '#a8e6ff'];
 
 // Une étoile au plus toutes les 45 ms, et 80 étoiles à l'écran maximum
 const THROTTLE_MS = 45;
