@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import './App.css';
 
 /* IMPORTS */
@@ -41,11 +42,12 @@ const tabOfImgsDesktop = [imgD1, imgD2, imgD3, imgD4, imgD5, imgD6];
 
 function App() {
 	const isTablet = useMediaQuery({ maxDeviceWidth: 1024 });
+	const [contactOpen, setContactOpen] = useState(false);
 
 	return (
 		<div className="App">
-			<Card />
-			<MouseStars />
+			<Card contactOpen={contactOpen} onContactOpen={() => setContactOpen(true)} onContactClose={() => setContactOpen(false)} />
+			{!contactOpen && <MouseStars />}
 			<BackGround tabImgs={isTablet ? tabOfImgsPhone : tabOfImgsDesktop} duration={6} isTablet={isTablet} />
 		</div>
 	);

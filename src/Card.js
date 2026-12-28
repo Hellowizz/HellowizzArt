@@ -1,5 +1,8 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './Card.css';
+import './Contact.css';
 import ShiningTitle from './ShiningTitle.js';
+import ContactForm from './ContactForm.js';
 
 /* IMPORTS */
 import { useMediaQuery } from 'react-responsive'
@@ -13,12 +16,57 @@ import Tiktok from './img/icons/tiktok.svg';
 import Toyhouse from './img/icons/toyhouse.svg';
 import Lemoon from './img/icons/lemoon.svg';
 
-export default function Card () {
+// Durée du fondu de sortie, identique à celle de panel-out dans Card.css
+const FADE_MS = 300;
+
+export default function Card ({ contactOpen, onContactOpen, onContactClose }) {
 	const isMobile = useMediaQuery({ maxDeviceWidth: 580 });
+
+	const [leaving, setLeaving] = useState(false);
+	const titleRef = useRef(null);
+	const titleTop = useRef(null);
+	const timer = useRef(null);
+
+	useEffect(() => () => clearTimeout(timer.current), []);
+
+	// Fait sortir le contenu actuel en fondu, puis affiche l'autre
+	const switchTo = (change) => {
+		if (leaving) return;
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		setLeaving(true);
+		timer.current = setTimeout(() => {
+			titleTop.current = reduceMotion ? null : titleRef.current.getBoundingClientRect().top;
+			setLeaving(false);
+			change();
+		}, reduceMotion ? 0 : FADE_MS);
+	};
+
+	// Le contenu est centré et change de hauteur : le titre glisse vers sa nouvelle place
+	useLayoutEffect(() => {
+		if (titleTop.current === null) return;
+		const delta = titleTop.current - titleRef.current.getBoundingClientRect().top;
+		titleTop.current = null;
+		titleRef.current.animate(
+			[{ transform: `translateY(${delta}px)` }, { transform: 'none' }],
+			{ duration: 400, easing: 'ease-out' }
+		);
+	}, [contactOpen]);
+
+	const panelClass = `card-panel${leaving ? ' card-panel-leaving' : ''}`;
 
 	return (
 		<div className="card-container">
-			<ShiningTitle />
+			<div ref={titleRef}><ShiningTitle /></div>
+
+			{contactOpen ? (
+				<div key="contact" className={panelClass}>
+					<ContactForm onClose={() => switchTo(onContactClose)} />
+				</div>
+			) : (
+			<div key="links" className={panelClass}>
+			<div>
+				<button type="button" className="contact-button" onClick={() => switchTo(onContactOpen)}>contactez-moi</button>
+			</div>
 
 			<div className="card-follow">
 				<div className="cut"/>
@@ -70,6 +118,8 @@ export default function Card () {
 			</div>
 
 			<div style={{ margin: '20px' }}/>
+			</div>
+			)}
 
 		</div>
 	)

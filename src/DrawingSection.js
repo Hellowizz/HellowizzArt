@@ -1,19 +1,30 @@
 import { useState, useEffect } from 'react';
 
+// Tire une image au hasard, différente de l'image actuelle
+const pickNextId = (currentId, length) => {
+  const random = Math.floor(Math.random() * (length - 1));
+  return random >= currentId ? random + 1 : random;
+};
+
 export default function DrawingSection({tabImgs, duration, isTablet}) {
   const [seconds, setSeconds] = useState(0);
   // 8 n'existe pas dans la liste desktop (6 images) : on borne l'index initial
   const [currentImgId, setCurrentImgId] = useState(() => Math.min(8, tabImgs.length - 1));
+  const [nextImgId, setNextImgId] = useState(() => pickNextId(currentImgId, tabImgs.length));
   const [timeAtTransition, setTimeAtTransition] = useState(0);
   const [imgIsInTransition, setImgIsInTransition] = useState(false);
 
-  // Précharge toutes les images : au moment du changement, elles sont déjà en cache
-  // et ne se téléchargent/décodent plus pendant le fondu.
+  // Précharge uniquement l'image suivante : au moment du changement, elle est déjà
+  // en cache, sans télécharger tout le diaporama dès l'arrivée sur le site.
   useEffect(() => {
-    tabImgs.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
+    const img = new Image();
+    img.src = tabImgs[nextImgId];
+  }, [tabImgs, nextImgId]);
+
+  // Si la liste change (ordinateur <-> tablette), les index restent dans ses limites
+  useEffect(() => {
+    setCurrentImgId((id) => Math.min(id, tabImgs.length - 1));
+    setNextImgId((id) => Math.min(id, tabImgs.length - 1));
   }, [tabImgs]);
 
   useEffect(() => {
@@ -26,15 +37,14 @@ export default function DrawingSection({tabImgs, duration, isTablet}) {
 
     if (imgIsInTransition && seconds - timeAtTransition === 1) {
       setImgIsInTransition(false);
-    	let random = Math.floor(Math.random() * tabImgs.length);
-    	if (random === currentImgId) { random = Math.floor(Math.random() * tabImgs.length);}
-      setCurrentImgId(random);
+      setCurrentImgId(nextImgId);
+      setNextImgId(pickNextId(nextImgId, tabImgs.length));
     }
 
     interval = setInterval(() => {
       setSeconds(seconds => seconds + 1);}, 1000);
     return () => clearInterval(interval);
-  }, [seconds, currentImgId, timeAtTransition, imgIsInTransition, duration, isTablet, tabImgs]);
+  }, [seconds, nextImgId, timeAtTransition, imgIsInTransition, duration, isTablet, tabImgs]);
 
   return (
     <div className="drawings-container" style={{ background : 'center/cover no-repeat url("' + tabImgs[currentImgId] + '")', opacity : imgIsInTransition ? '0' : '.3' }} />

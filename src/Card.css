@@ -3,6 +3,7 @@
     src: url('./goboldB.otf');
     font-weight: 600;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -10,6 +11,7 @@
     src: url('./gobold.otf');
     font-weight: 300;
     font-style: normal;
+    font-display: swap;
 }
 
 .card-container {
@@ -20,6 +22,32 @@
 	text-shadow: 0 0 4px rgba(226, 239, 240, 0.5);
 	z-index: 20;
 	width: 100%;
+}
+
+/* Passage entre les liens et le formulaire : l'un sort en fondu vers le bas,
+   l'autre arrive par le haut */
+.card-panel {
+	animation: panel-in .4s ease-out backwards;
+}
+
+.card-panel-leaving {
+	animation: panel-out .3s ease-in forwards;
+	pointer-events: none;
+}
+
+@keyframes panel-in {
+	from { opacity: 0; transform: translateY(-25px); }
+}
+
+@keyframes panel-out {
+	to { opacity: 0; transform: translateY(40px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card-panel,
+	.card-panel-leaving {
+		animation: none;
+	}
 }
 
 .card-follow {
@@ -77,6 +105,35 @@
 	justify-content: flex-end;
 	margin: 0 10px;
 	height: 50px;
+}
+
+/* Léger halo au survol, uniquement avec une souris (pas sur écran tactile).
+   Sur le lien et non l'image, car l'icône bluesky a déjà son propre filtre. */
+@media (hover: hover) and (pointer: fine) {
+	.icon-chip a {
+		transition: filter .25s;
+	}
+
+	.icon-chip a:hover {
+		filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 8px #4FA9CD);
+		animation: icon-breathe 2s ease-in-out infinite;
+	}
+}
+
+/* Même rythme que le titre : une respiration toutes les 2 secondes */
+@keyframes icon-breathe {
+	0%, 100% {
+		filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)) drop-shadow(0 0 0 rgba(79, 169, 205, 0));
+	}
+	50% {
+		filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 10px rgba(79, 169, 205, 1));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.icon-chip a:hover {
+		animation: none;
+	}
 }
 
 .chip-label {
