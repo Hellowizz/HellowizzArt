@@ -14,7 +14,7 @@ const PER_PAGE = 10;
 // Pendant le défilement, la position est enregistrée au plus toutes les 200 ms
 const SAVE_MS = 200;
 
-// L'épisode lu (/linkedHaters/#01) ou la page de la liste (#episodes-2) est dans le hash, comme la galerie de l'accueil :
+// L'épisode lu (/linkedhaters/#01) ou la page de la liste (#episodes-2) est dans le hash, comme la galerie de l'accueil :
 // le bouton retour du navigateur fonctionne, sans configuration du serveur
 const episodeInUrl = () => {
 	try {

@@ -1,4 +1,4 @@
-/* Page du webtoon (/linkedHaters), voir LinkedHaters.js */
+/* Page du webtoon (/linkedhaters), voir LinkedHaters.js */
 .lh {
 	/* Les halos prennent tour à tour ces couleurs : celles des étoiles du curseur (voir MouseStars.js),
 	   comme sur les images de la galerie, et une version plus vive pour le tour du halo */
@@ -164,6 +164,22 @@
 	}
 }
 
+/* Grand écran : vignettes de 150 px, la moitié pile des images de 300 px. Plus réduites, leurs
+   traits sont crénelés. --list suit, pour garder trois épisodes visibles. */
+@media (min-width: 581px) and (min-height: 850px) {
+	.lh-home {
+		--list: 535px;
+	}
+
+	.lh-home-resume {
+		--list: 597px;
+	}
+
+	.lh-cover {
+		width: 150px;
+	}
+}
+
 /* Téléphone : la date passe sous le titre */
 @media (max-width: 580px) {
 	.lh-episode {
@@ -280,6 +296,12 @@
 	/* le texte alternatif, si une image manque */
 	font-size: 13px;
 	text-align: center;
+}
+
+/* Sur téléphone, les hauteurs tombent rarement sur un nombre entier de pixels : le fond noir
+   se voyait entre deux tranches. Chacune est donc recouverte d'un pixel par la suivante. */
+.lh-pages img {
+	margin-bottom: -1px;
 }
 
 .lh-nav {

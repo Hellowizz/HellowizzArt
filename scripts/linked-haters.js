@@ -1,4 +1,4 @@
-// Après `yarn build` : crée build/linkedHaters/index.html, pour que l'adresse /linkedHaters
+// Après `yarn build` : crée build/linkedhaters/index.html, pour que l'adresse /linkedhaters
 // existe vraiment sur le serveur, sans .htaccess. « noindex » la cache des moteurs de recherche
 // tant que la page n'est pas annoncée : retirer cette ligne le jour venu.
 const fs = require('fs');
@@ -10,8 +10,8 @@ const page = home
 	.replace(/<title>.*?<\/title>/, '<title>Linked Haters</title>')
 	.replace('</head>', '<meta name="robots" content="noindex"/></head>');
 if (!page.includes('<title>Linked Haters</title>') || !page.includes('noindex')) {
-	throw new Error('index.html a changé de forme : page /linkedHaters non créée');
+	throw new Error('index.html a changé de forme : page /linkedhaters non créée');
 }
-fs.mkdirSync(path.join(build, 'linkedHaters'), { recursive: true });
-fs.writeFileSync(path.join(build, 'linkedHaters', 'index.html'), page);
-console.log('Page /linkedHaters créée.');
+fs.mkdirSync(path.join(build, 'linkedhaters'), { recursive: true });
+fs.writeFileSync(path.join(build, 'linkedhaters', 'index.html'), page);
+console.log('Page /linkedhaters créée.');
