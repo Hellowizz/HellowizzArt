@@ -1,0 +1,386 @@
+/* Page du webtoon (/linkedHaters), voir LinkedHaters.js */
+.lh {
+	/* Les halos prennent tour à tour ces couleurs : celles des étoiles du curseur (voir MouseStars.js),
+	   comme sur les images de la galerie, et une version plus vive pour le tour du halo */
+	--jaune: #fff3a3;
+	--jaune-vif: #ffd83d;
+	--rose: #ffc2ea;
+	--rose-vif: #ff5cc8;
+	--bleu: #a8e6ff;
+	--bleu-vif: #3fb4ff;
+	min-height: 100%;
+	color: white;
+	font-family: gobold;
+	font-weight: 300;
+	background-color: black;
+}
+
+.lh a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.lh a:focus-visible,
+.lh button:focus-visible {
+	outline: 2px solid white;
+	outline-offset: 4px;
+}
+
+/* LISTE DES ÉPISODES */
+.lh-home {
+	/* Ce qui reste de l'écran une fois trois épisodes affichés (--list : leur hauteur, marges comprises) */
+	--list: 390px;
+	--header: clamp(200px, min(42vw, 100vh - var(--list)), 500px);
+	position: relative;
+	isolation: isolate;
+	padding-bottom: 60px;
+}
+
+/* Avec le bouton « Reprendre la lecture » en plus */
+.lh-home-resume {
+	--list: 452px;
+}
+
+/* Le dessin, derrière le titre et le début de la liste. Il descend plus bas que l'en-tête et
+   s'efface vers le noir par paliers de plus en plus doux : un dégradé simple laisse voir sa fin. */
+.lh-home::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 0 0 auto;
+	height: calc(var(--header) * 1.4);
+	background: linear-gradient(to bottom,
+		rgba(0, 0, 0, .05) 0%,
+		rgba(0, 0, 0, .1) 28%,
+		rgba(0, 0, 0, .2) 43%,
+		rgba(0, 0, 0, .36) 55%,
+		rgba(0, 0, 0, .56) 65%,
+		rgba(0, 0, 0, .75) 75%,
+		rgba(0, 0, 0, .89) 84%,
+		rgba(0, 0, 0, .97) 93%,
+		black 100%), 50% 47%/cover no-repeat url('./img/LinkedHatersBann.webp');
+}
+
+.lh-header {
+	display: flex;
+	align-items: flex-end;
+	min-height: var(--header);
+	padding: 0 16px 16px;
+	box-sizing: border-box;
+	text-align: center;
+}
+
+/* En bas du dessin, pour ne pas cacher les visages */
+.lh-header .title {
+	margin: 0 auto;
+	line-height: 1;
+}
+
+.lh-resume {
+	margin-top: 20px;
+	text-align: center;
+}
+
+.lh-episodes {
+	max-width: 760px;
+	margin: 24px auto 0;
+	padding: 0 16px;
+	list-style: none;
+	scroll-margin-top: 16px;
+}
+
+.lh-episodes li {
+	border-bottom: 1px solid rgba(255, 255, 255, .18);
+}
+
+.lh-episode {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	padding: 12px 8px;
+	text-shadow: 0 0 4px rgba(226, 239, 240, 0.5);
+	transition: background-color .25s;
+}
+
+/* Vignettes toutes au même format ; une couverture d'une autre forme est recadrée au centre */
+.lh-cover {
+	position: relative;
+	flex: none;
+	width: 100px;
+	aspect-ratio: 160 / 151;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, .08);
+	transition: filter .25s;
+}
+
+.lh-cover img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: inherit;
+}
+
+/* Épisode déjà lu : vignette grisée, avec une coche */
+.lh-cover-read img {
+	filter: grayscale(.75) brightness(.55);
+}
+
+.lh-read-mark {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	width: 22px;
+	height: 22px;
+}
+
+.lh-episode-title {
+	flex: 1;
+	min-width: 0;
+	font-size: 20px;
+	overflow-wrap: anywhere;
+}
+
+.lh-episode-date {
+	font-size: 14px;
+	opacity: .7;
+	white-space: nowrap;
+}
+
+/* Même halo que les boutons, voir lh-breathe */
+@media (hover: hover) and (pointer: fine) {
+	.lh-episode:hover {
+		background: rgba(255, 255, 255, .07);
+	}
+
+	.lh-episode:hover .lh-cover {
+		animation: lh-breathe 8s ease-in-out infinite;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lh-episode:hover .lh-cover {
+		animation: none;
+	}
+}
+
+/* Téléphone : la date passe sous le titre */
+@media (max-width: 580px) {
+	.lh-episode {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 2px 14px;
+	}
+
+	.lh-cover {
+		grid-row: 1 / 3;
+		width: 88px;
+	}
+
+	.lh-episode-title {
+		align-self: end;
+		font-size: 18px;
+	}
+
+	/* Sans date, le titre est centré face à la vignette */
+	.lh-episode-title:last-child {
+		grid-row: 1 / 3;
+		align-self: center;
+	}
+
+	.lh-episode-date {
+		align-self: start;
+	}
+}
+
+.lh-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
+	padding: 28px 16px 0;
+}
+
+.lh-pagination a,
+.lh-pagination button {
+	justify-content: center;
+	min-width: 40px;
+	height: 40px;
+	padding: 0 6px;
+}
+
+.lh-pagination span {
+	align-self: center;
+	opacity: .7;
+}
+
+.lh .lh-pagination [aria-current] {
+	border-color: white;
+	color: black;
+	background: white;
+}
+
+/* La maison : toujours en haut de l'écran dans la liste, au bout de la barre pendant la lecture */
+.lh-home > .lh-home-link {
+	position: fixed;
+	top: calc(14px + env(safe-area-inset-top));
+	left: calc(14px + env(safe-area-inset-left));
+	z-index: 10;
+	padding: 10px;
+	border: 1px solid rgba(255, 255, 255, .6);
+	border-radius: 50%;
+	background: rgba(0, 0, 0, .5); /* lisible même sur une partie claire du dessin */
+}
+
+.lh-home-link svg {
+	filter: drop-shadow(0 0 5px rgba(255, 255, 255, .7));
+}
+
+/* LECTURE */
+.lh-bar {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: env(safe-area-inset-top) 12px 0;
+	background: rgba(0, 0, 0, .85);
+}
+
+.lh-bar h1 {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font-size: 18px;
+	font-weight: 300;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lh-back {
+	display: flex;
+	padding: 12px;
+	font-size: 24px;
+}
+
+/* Les tranches d'une page se touchent, sans aucun espace */
+.lh-pages,
+.lh-end {
+	max-width: 800px;
+	margin: 0 auto;
+}
+
+.lh-pages img,
+.lh-end img {
+	display: block;
+	width: 100%;
+	height: auto;
+	/* le texte alternatif, si une image manque */
+	font-size: 13px;
+	text-align: center;
+}
+
+.lh-nav {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 14px;
+	padding: 40px 16px calc(50px + env(safe-area-inset-bottom));
+}
+
+/* Téléphone, avec les trois boutons : des flèches seules, pour tenir sur une ligne */
+@media (max-width: 480px) {
+	.lh-nav-full {
+		flex-wrap: nowrap;
+		gap: 10px;
+	}
+
+	.lh-nav-full .lh-button {
+		padding: 10px 16px;
+		white-space: nowrap;
+	}
+
+	.lh-nav-full span {
+		display: none;
+	}
+}
+
+/* Tous les boutons : ceux de la pagination sont des liens pour les épisodes, des boutons
+   pour les commentaires, qui changent de page sans changer d'adresse */
+.lh-button,
+.lh-pagination a,
+.lh-pagination button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	border: 1px solid rgba(255, 255, 255, .5);
+	border-radius: 22px;
+	color: white;
+	font: inherit;
+	font-size: 15px;
+	background: none;
+	cursor: pointer;
+	transition: border-color .25s;
+}
+
+.lh-button {
+	gap: 8px;
+	padding: 10px 20px;
+}
+
+/* Au survol, un halo qui respire en changeant de couleur, comme les images de la galerie
+   (tile-breathe, voir Gallery.css) */
+@media (hover: hover) and (pointer: fine) {
+	.lh-button:hover:not(:disabled),
+	.lh-pagination a:hover,
+	.lh-pagination button:hover,
+	.lh-home > .lh-home-link:hover {
+		border-color: white;
+	}
+
+	.lh-button:hover:not(:disabled),
+	.lh-pagination a:hover,
+	.lh-pagination button:hover,
+	.lh-home > .lh-home-link:hover,
+	.lh-bar .lh-back:hover svg {
+		filter: drop-shadow(0 0 2px var(--bleu)) drop-shadow(0 0 8px var(--bleu-vif));
+		animation: lh-breathe 8s ease-in-out infinite;
+	}
+}
+
+/* Quatre respirations de 2 s, une par couleur, qui change quand le halo est au plus bas */
+@keyframes lh-breathe {
+	0%, 25%, 50%, 75%, 100% {
+		filter: drop-shadow(0 0 1px rgba(255, 255, 255, .5)) drop-shadow(0 0 3px rgba(255, 255, 255, .15));
+	}
+	12.5% {
+		filter: drop-shadow(0 0 2px var(--jaune)) drop-shadow(0 0 8px var(--jaune-vif));
+	}
+	37.5% {
+		filter: drop-shadow(0 0 2px var(--rose)) drop-shadow(0 0 8px var(--rose-vif));
+	}
+	62.5% {
+		filter: drop-shadow(0 0 2px var(--bleu)) drop-shadow(0 0 8px var(--bleu-vif));
+	}
+	87.5% {
+		filter: drop-shadow(0 0 2px white) drop-shadow(0 0 8px white);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lh .lh-button:hover,
+	.lh .lh-pagination a:hover,
+	.lh .lh-pagination button:hover,
+	.lh .lh-home-link:hover,
+	.lh .lh-back:hover svg {
+		animation: none;
+	}
+}
+
+.lh-message {
+	padding: 60px 20px 30px;
+	text-align: center;
+	font-size: 18px;
+}

@@ -1,15 +1,13 @@
 import './ShiningTitle.css';
 
-const TITLE = 'HELLOWIZZ';
-
-export default function ShiningTitle () {
+export default function ShiningTitle ({ text = 'HELLOWIZZ', as: Tag = 'div', id }) {
 	return (
-		<div className="title">
+		<Tag className="title" id={id}>
 			{/* Un halo par couleur, voir ShiningTitle.css */}
 			{[1, 2, 3, 4, 5].map((id) => (
-				<span key={id} className="title-glow" data-text={TITLE} aria-hidden="true" />
+				<span key={id} className="title-glow" data-text={text} aria-hidden="true" />
 			))}
-			{TITLE}
-		</div>
+			{text}
+		</Tag>
 	)
 }
