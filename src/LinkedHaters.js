@@ -9,11 +9,12 @@ import Arrow from './Arrow.js';
 import BackArrow from './BackArrow.js';
 import White from './img/white.png';
 import Transition from './img/transition.png';
-import End from './img/fin.png';
+import Instagram from './img/icons/instagram.svg';
 import Logo from './img/LHLogo.svg';
 import Banner from './img/LinkedHatersBann.webp';
 import { countView, fetchEpisode, fetchEpisodes } from './clipizzu.js';
-import { episodePath, listPath, parseWebtoon, replacePath, useNavigation } from './navigation.js';
+import { useNewTab } from './IconLink.js';
+import { HOME, INSTAGRAM_STORY, episodePath, listPath, parseWebtoon, replacePath, useNavigation } from './navigation.js';
 import { forgetProgress, loadProgress, loadRead, restoreProgress, saveIfRead, saveProgress } from './progress.js';
 
 const PER_PAGE = 10;
@@ -27,15 +28,15 @@ const dateFormat = new Intl.DateTimeFormat('fr', { dateStyle: 'long' });
 // « 2026-12-28 », saisie dans Clipizzu. Avec l'heure, elle est lue à l'heure locale : pas de décalage d'un jour.
 const formatDate = (date) => dateFormat.format(new Date(`${date}T00:00`));
 
+// Pleine comme les icônes de l'accueil, avec l'étoile du site découpée dedans
+const HomeIcon = () => (
+	<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" stroke="currentColor" strokeWidth=".8" strokeLinejoin="round" aria-hidden="true">
+		<path d="M12 2L23 11.7H20.3V22H3.7V11.7H1zM12 7.2l1.7 4.9 4.9 1.7-4.9 1.7-1.7 4.9-1.7-4.9-4.9-1.7 4.9-1.7z" />
+	</svg>
+);
+
 function HomeLink () {
-	return (
-		<a href="/" className="lh-back lh-home-link" aria-label="Accueil de Hellowizz" title="Accueil">
-			{/* Pleine comme les icônes de l'accueil, avec l'étoile du site découpée dedans */}
-			<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" stroke="currentColor" strokeWidth=".8" strokeLinejoin="round" aria-hidden="true">
-				<path d="M12 2L23 11.7H20.3V22H3.7V11.7H1zM12 7.2l1.7 4.9 4.9 1.7-4.9 1.7-1.7 4.9-1.7-4.9-4.9-1.7 4.9-1.7z" />
-			</svg>
-		</a>
-	);
+	return <a href={HOME} className="lh-back lh-home-link" aria-label="Accueil de Hellowizz" title="Accueil"><HomeIcon /></a>;
 }
 
 function Message ({ children, onRetry }) {
@@ -238,6 +239,42 @@ function Page ({ alt, src, ...props }) {
 	);
 }
 
+// Message à la fin de tous les épisodes. Les icônes sont blanches sur blanc : c'est leur halo
+// coloré qui les dessine, voir LinkedHaters.css.
+function EndMessage () {
+	const newTab = useNewTab();
+
+	return (
+		<div className="lh-end-message">
+			<div>
+				<p>Pour plus d’actualités sur <em>Linked Haters</em>, n’hésitez pas à me suivre sur les réseaux sociaux&nbsp;!</p>
+				<p className="lh-end-small">tous les liens sont disponibles sur la page d’accueil</p>
+				<a href={HOME} className="lh-end-icon" aria-label="Accueil de Hellowizz"><HomeIcon /></a>
+			</div>
+			<div>
+				{/* Chaque icône reste sur la même ligne que le dernier mot */}
+				<p className="lh-end-medium">
+					Je suis surtout active en{' '}
+					<span className="lh-end-last">
+						<strong>story Instagram&nbsp;!</strong>
+						<a href={INSTAGRAM_STORY} {...newTab} className="lh-end-icon" aria-label="Story Instagram de Hellowizz"><img src={Instagram} alt="" /></a>
+					</span>
+				</p>
+			</div>
+			<div>
+				<p className="lh-end-medium">
+					N’hésitez pas à <strong>partager</strong> et <strong>commenter</strong>, c’est ce qui me motive à{' '}
+					<span className="lh-end-last">
+						continuer&nbsp;!
+						{/* La même étoile que l'invitation à commenter, voir Comments.css */}
+						<span className="lh-badge" aria-hidden="true"><span className="lh-badge-star" /></span>
+					</span>
+				</p>
+			</div>
+		</div>
+	);
+}
+
 // resume : position à retrouver, en rechargeant la page ou avec « Reprendre la lecture ».
 // Sinon, l'épisode commence au début.
 function Reader ({ name, episodes, resume }) {
@@ -328,7 +365,7 @@ function Reader ({ name, episodes, resume }) {
 			{episode && episode.pages.length > 0 && (
 				<div className="lh-end">
 					<Page loading="lazy" src={episode.darkEnd ? Transition : White} width="800" height="1000" alt="" />
-					<Page loading="lazy" src={End} width="800" height="1003" alt="Pour plus d’actualités sur Linked Haters, n’hésitez pas à me suivre sur les réseaux sociaux ! Tous ces liens sont disponibles sur hellowizz.fr. Je suis surtout active en story Instagram !" />
+					<EndMessage />
 				</div>
 			)}
 			{episode !== undefined && (

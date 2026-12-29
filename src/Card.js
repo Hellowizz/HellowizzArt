@@ -4,7 +4,7 @@ import './Contact.css';
 import ShiningTitle from './ShiningTitle.js';
 import ContactForm from './ContactForm.js';
 import IconLink from './IconLink.js';
-import { GALLERY } from './navigation.js';
+import { GALLERY, INSTAGRAM } from './navigation.js';
 import { preloadCharacters } from './characters.js';
 
 /* IMPORTS */
@@ -120,7 +120,7 @@ export default function Card ({ hidden, contactOpen, onContactOpen, onContactClo
 			</Section>
 
 			<Section title="Réseaux sociaux">
-				<IconLink name="instagram" href="https://www.instagram.com/hellowizzu/" src={Instagram} height={isMobile ? '25px' : '40px'} />
+				<IconLink name="instagram" href={INSTAGRAM} src={Instagram} height={isMobile ? '25px' : '40px'} />
 				<IconLink name="bluesky" href="https://bsky.app/profile/hellowizz.bsky.social" src={'https://upload.wikimedia.org/wikipedia/commons/7/7a/Bluesky_Logo.svg'} height={isMobile ? '25px' : '40px'} imgStyle={{ filter: 'brightness(0) invert(1)' }} />
 				<IconLink name="youtube" href="https://www.youtube.com/channel/UCRhNX3kNMwxG5glSF5iAvLQ" src={Youtube} height={isMobile ? '19px' : '34px'} />
 				<IconLink name="tiktok" href="https://www.tiktok.com/@hellowizzu" src={Tiktok} height={isMobile ? '25px' : '40px'} />

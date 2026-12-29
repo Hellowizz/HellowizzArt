@@ -10,6 +10,10 @@ export const HOME = '/';
 export const GALLERY = '/nosceoscenm';
 export const WEBTOON = '/linkedhaters';
 
+export const INSTAGRAM = 'https://www.instagram.com/hellowizzu/';
+// Story épinglée sur Linked Haters
+export const INSTAGRAM_STORY = 'https://www.instagram.com/stories/highlights/17858283723138097/';
+
 export const isWebtoon = (path) => /^\/linkedhaters(\/|$)/i.test(path);
 export const isGallery = (path) => /^\/nosceoscenm\/?$/i.test(path);
 

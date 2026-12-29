@@ -373,8 +373,7 @@
 	margin: 0 auto;
 }
 
-.lh-pages img,
-.lh-end img {
+.lh-page img {
 	display: block;
 	width: 100%;
 	height: auto;
@@ -402,6 +401,152 @@
 	right: 0;
 	height: 3px;
 	background: var(--image) bottom / 100% auto no-repeat;
+}
+
+/* La police des bulles : New Era Casual, de JVEnaguas, gratuite sur dafont.com/new-era-casual.font */
+@font-face {
+	font-family: 'new era casual';
+	src: url('./fonts/NewEraCasual-Regular.ttf');
+	font-weight: 400;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'new era casual';
+	src: url('./fonts/NewEraCasual-Italic.ttf');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'new era casual';
+	src: url('./fonts/NewEraCasual-BoldItalic.ttf');
+	font-weight: 700;
+	font-style: italic;
+	font-display: swap;
+}
+
+/* Message de fin : grand comme une page de 800 x 1003, ou plus si le texte ne tient pas */
+.lh-end-message {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: min(12vw, 100px);
+	aspect-ratio: 800 / 1003;
+	padding: min(8vw, 64px) min(9vw, 90px);
+	font-family: 'new era casual', gobold, sans-serif;
+	font-size: clamp(20px, 5.2vw, 42px);
+	font-weight: 400;
+	line-height: 1.2;
+	text-align: center;
+	color: #272727; /* anthracite, exactement celui des bulles */
+	background: white;
+}
+
+.lh-end-message p {
+	margin: 0;
+	text-wrap: balance;
+}
+
+.lh-end-message em,
+.lh-end-message strong {
+	font-style: italic;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.lh-end-message .lh-end-medium,
+.lh-end-message .lh-end-small {
+	font-style: italic;
+}
+
+.lh-end-message .lh-end-medium {
+	font-size: .76em;
+}
+
+.lh-end-message .lh-end-small {
+	margin-top: .4em;
+	font-size: max(.58em, 14px);
+}
+
+.lh-end-message .lh-end-icon,
+.lh-end-message .lh-badge {
+	display: inline-flex;
+	margin-top: min(3vw, 22px);
+	font-size: clamp(36px, 7vw, 52px);
+	color: white;
+	animation: lh-end-breathe 6s ease-in-out infinite;
+}
+
+.lh-end-icon img {
+	width: .9em;
+	height: .9em;
+}
+
+.lh-end-message .lh-badge-star {
+	width: .9em;
+	height: .9em;
+}
+
+/* À la suite du texte, à peine plus grandes que lui */
+.lh-end-message .lh-end-last {
+	white-space: nowrap;
+}
+
+.lh-end-message .lh-end-last .lh-end-icon,
+.lh-end-message .lh-end-last .lh-badge {
+	margin: -.3em 0 -.3em .1em;
+	padding: .3em; /* zone cliquable plus large que le dessin */
+	font-size: 1.2em;
+	vertical-align: middle;
+}
+
+/* Un tiers de tour d'écart (6 s en tout) : jamais la même couleur au même moment */
+.lh-end-message .lh-end-last .lh-end-icon {
+	animation-delay: -2s;
+}
+
+.lh-end-message .lh-end-last .lh-badge {
+	animation-delay: -4s;
+}
+
+/* L'étoile, toute fine, se perdrait dans le blanc à la même taille */
+.lh-end-message .lh-end-last .lh-badge {
+	margin-left: -.05em;
+	font-size: 1.6em;
+}
+
+/* Comme lh-breathe (voir Button.css), mais sans la phase blanche et sans jamais s'éteindre :
+   sur fond blanc, l'icône disparaîtrait */
+@keyframes lh-end-breathe {
+	0%, 100% {
+		filter: drop-shadow(0 0 1px var(--bleu-vif)) drop-shadow(0 0 3px var(--jaune-vif));
+	}
+	16.7% {
+		filter: drop-shadow(0 0 3px var(--jaune-vif)) drop-shadow(0 0 10px var(--jaune-vif));
+	}
+	33.3% {
+		filter: drop-shadow(0 0 1px var(--jaune-vif)) drop-shadow(0 0 3px var(--rose-vif));
+	}
+	50% {
+		filter: drop-shadow(0 0 3px var(--rose-vif)) drop-shadow(0 0 10px var(--rose-vif));
+	}
+	66.7% {
+		filter: drop-shadow(0 0 1px var(--rose-vif)) drop-shadow(0 0 3px var(--bleu-vif));
+	}
+	83.3% {
+		filter: drop-shadow(0 0 3px var(--bleu-vif)) drop-shadow(0 0 10px var(--bleu-vif));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lh-end-message .lh-end-icon,
+	.lh-end-message .lh-badge {
+		filter: drop-shadow(0 0 3px var(--rose-vif)) drop-shadow(0 0 8px var(--rose-vif));
+		animation: none;
+	}
 }
 
 /* Image qui tarde : n'apparaît qu'après un court délai, pour ne pas clignoter quand ça va vite */
