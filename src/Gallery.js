@@ -5,6 +5,7 @@ import './Gallery.css';
 import characters from './characters.js';
 import { COLORS } from './MouseStars.js';
 import BackArrow from './BackArrow.js';
+import { HOME } from './navigation.js';
 
 // La bande est répétée pour boucler, assez de fois pour couvrir aussi les écrans très larges.
 // Sur ordinateur, une colonne sur deux défile en sens inverse : avec 7 colonnes, le motif
@@ -436,7 +437,7 @@ export default function Gallery ({ state, onSlideEnd }) {
 		>
 			{/* icon-chip : même halo au survol que les icônes, voir Card.css */}
 			<div className="gallery-back icon-chip">
-				<a href="#accueil" aria-label="Retour">
+				<a href={HOME} aria-label="Retour">
 					<BackArrow />
 				</a>
 			</div>

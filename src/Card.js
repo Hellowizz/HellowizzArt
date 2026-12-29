@@ -4,6 +4,7 @@ import './Contact.css';
 import ShiningTitle from './ShiningTitle.js';
 import ContactForm from './ContactForm.js';
 import IconLink from './IconLink.js';
+import { GALLERY } from './navigation.js';
 import { preloadCharacters } from './characters.js';
 
 /* IMPORTS */
@@ -127,7 +128,7 @@ export default function Card ({ hidden, contactOpen, onContactOpen, onContactClo
 
 			<Section title="Mes personnages">
 				<IconLink name="toyhouse" href="https://toyhou.se/Hellowizz/characters/folder:all" src={Toyhouse} height={isMobile ? '25px' : '40px'} />
-				<IconLink name="Nosceoscenm" href="#nosceoscenm" onEnter={preloadCharacters} src={Profil} height={isMobile ? '25px' : '40px'} />
+				<IconLink name="Nosceoscenm" href={GALLERY} onEnter={preloadCharacters} src={Profil} height={isMobile ? '25px' : '40px'} />
 			</Section>
 
 			<div style={{ margin: '20px' }}/>

@@ -6,9 +6,9 @@ import { useMediaQuery } from 'react-responsive';
 export default function IconLink ({ href, name, src, height, imgStyle, onEnter }) {
 	const [mouse, setMouse] = useState(null);
 	// Nouvel onglet sur ordinateur seulement ; sur mobile, le lien s'ouvre normalement.
-	// Les pages du site (#...) restent dans le même onglet.
+	// Les pages du site (/...) restent dans le même onglet.
 	const isDesktop = useMediaQuery({ query: '(hover: hover) and (pointer: fine)' });
-	const newTab = isDesktop && !href.startsWith('#') ? { target: '_blank', rel: 'noopener' } : {};
+	const newTab = isDesktop && !href.startsWith('/') ? { target: '_blank', rel: 'noopener' } : {};
 
 	// Pas de nom au toucher : il resterait affiché après l'appui
 	const followMouse = (e) => {

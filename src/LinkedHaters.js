@@ -13,28 +13,12 @@ import End from './img/fin.png';
 import Logo from './img/LHLogo.svg';
 import Banner from './img/LinkedHatersBann.webp';
 import { countView, fetchEpisode, fetchEpisodes } from './clipizzu.js';
+import { episodePath, listPath, parseWebtoon, replacePath, useNavigation } from './navigation.js';
 import { forgetProgress, loadProgress, loadRead, restoreProgress, saveIfRead, saveProgress } from './progress.js';
 
 const PER_PAGE = 10;
 // Pendant le défilement, la position est enregistrée au plus toutes les 200 ms
 const SAVE_MS = 200;
-
-// L'épisode lu (/linkedhaters/#01) ou la page de la liste (#episodes-2) est dans le hash, comme la galerie de l'accueil :
-// le bouton retour du navigateur fonctionne, sans configuration du serveur
-const episodeInUrl = () => {
-	try {
-		return decodeURIComponent(window.location.hash.slice(1));
-	} catch (e) {
-		return ''; // adresse mal formée
-	}
-};
-const linkTo = (name) => `#${encodeURIComponent(name)}`;
-const linkToPage = (page) => (page === 1 ? '#episodes' : `#episodes-${page}`);
-// Page demandée par le hash, ou null si c'est un épisode
-const pageOf = (hash) => {
-	const match = /^(?:episodes(?:-(\d+))?)?$/.exec(hash);
-	return match && Number(match[1] || 1);
-};
 
 // « 01 » devient « Épisode 1 » ; un autre nom est affiché tel quel
 const titleOf = (name) => (/^\d+$/.test(name) ? `Épisode ${Number(name)}` : name);
@@ -202,7 +186,7 @@ function EpisodeList ({ episodes, failed, retry, page, onResume }) {
 			<Header />
 			{canResume && (
 				<div className="lh-resume">
-					<a className="lh-button" href={linkTo(saved.name)} onClick={onResume}>Reprendre la lecture <Arrow /></a>
+					<a className="lh-button" href={episodePath(saved.name)} onClick={onResume}>Reprendre la lecture <Arrow /></a>
 				</div>
 			)}
 			{failed && <Message onRetry={retry}>Impossible de charger les épisodes.</Message>}
@@ -212,7 +196,7 @@ function EpisodeList ({ episodes, failed, retry, page, onResume }) {
 				<ul className="lh-episodes" ref={listRef}>
 					{[...episodes].reverse().slice((current - 1) * PER_PAGE, current * PER_PAGE).map(({ name, date, cover }) => (
 						<li key={name}>
-							<a className="lh-episode" href={linkTo(name)}>
+							<a className="lh-episode" href={episodePath(name)}>
 								<span className={read.includes(name) ? 'lh-cover lh-cover-read' : 'lh-cover'}>
 									{cover && <img src={cover.url} alt="" />}
 									{read.includes(name) && <ReadMark />}
@@ -226,11 +210,11 @@ function EpisodeList ({ episodes, failed, retry, page, onResume }) {
 			)}
 			{pages > 1 && (
 				<nav className="lh-pagination" aria-label="Pages">
-					{current > 1 && <a href={linkToPage(current - 1)} aria-label="Page précédente"><Arrow back /></a>}
+					{current > 1 && <a href={listPath(current - 1)} aria-label="Page précédente"><Arrow back /></a>}
 					{Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-						<a key={n} href={linkToPage(n)} aria-label={`Page ${n}`} aria-current={n === current ? 'page' : undefined}>{n}</a>
+						<a key={n} href={listPath(n)} aria-label={`Page ${n}`} aria-current={n === current ? 'page' : undefined}>{n}</a>
 					))}
-					{current < pages && <a href={linkToPage(current + 1)} aria-label="Page suivante"><Arrow /></a>}
+					{current < pages && <a href={listPath(current + 1)} aria-label="Page suivante"><Arrow /></a>}
 				</nav>
 			)}
 		</main>
@@ -245,7 +229,8 @@ function Page ({ alt, src, ...props }) {
 	const [done, setDone] = useState(false); // chargée, ou en échec : le texte alternatif s'affiche
 
 	return (
-		<div className="lh-page">
+		// --image : prolonge le bas du dessin sous l'image suivante, voir LinkedHaters.css
+		<div className="lh-page" style={done ? { '--image': `url("${src}")` } : undefined}>
 			{!done && <Loader />}
 			{/* src en dernier : avant loading, certains navigateurs chargeraient tout d'un coup */}
 			<img alt={alt} {...props} onLoad={() => setDone(true)} onError={() => setDone(true)} src={src} />
@@ -309,14 +294,14 @@ function Reader ({ name, episodes, resume }) {
 	useEffect(() => {
 		if (episode !== null || !resume || resume.name !== name) return;
 		forgetProgress();
-		window.location.replace('#episodes');
+		replacePath(listPath(1));
 	}, [episode, resume, name]);
 
 	const index = episodes ? episodes.findIndex((e) => e.name === name) : -1;
 	const previous = index > 0 ? episodes[index - 1] : null;
 	const next = index >= 0 ? episodes[index + 1] : null;
 	// Le retour mène à la page de la liste où se trouve l'épisode
-	const list = linkToPage(index < 0 ? 1 : Math.floor((episodes.length - 1 - index) / PER_PAGE) + 1);
+	const list = listPath(index < 0 ? 1 : Math.floor((episodes.length - 1 - index) / PER_PAGE) + 1);
 
 	return (
 		<main className="lh-reader">
@@ -348,9 +333,9 @@ function Reader ({ name, episodes, resume }) {
 			)}
 			{episode !== undefined && (
 				<nav className={previous && next ? 'lh-nav lh-nav-full' : 'lh-nav'} aria-label="Autres épisodes">
-					{previous && <a className="lh-button" href={linkTo(previous.name)} aria-label="Épisode précédent"><Arrow back /> <span>Précédent</span></a>}
+					{previous && <a className="lh-button" href={episodePath(previous.name)} aria-label="Épisode précédent"><Arrow back /> <span>Précédent</span></a>}
 					<a className="lh-button" href={list}>Tous les épisodes</a>
-					{next && <a className="lh-button" href={linkTo(next.name)} aria-label="Épisode suivant"><span>Suivant</span> <Arrow /></a>}
+					{next && <a className="lh-button" href={episodePath(next.name)} aria-label="Épisode suivant"><span>Suivant</span> <Arrow /></a>}
 				</nav>
 			)}
 			{episode && <Comments key={episode.name} episode={episode.name} />}
@@ -359,24 +344,22 @@ function Reader ({ name, episodes, resume }) {
 }
 
 export default function LinkedHaters () {
-	const [name, setName] = useState(episodeInUrl);
+	const [{ name, page }, setPlace] = useState(() => parseWebtoon(window.location.pathname));
 	const [resume, setResume] = useState(loadProgress);
 	const resuming = useRef(false); // « Reprendre la lecture » vient d'être cliqué
 	const { value: episodes, failed, retry } = useLoad(fetchEpisodes);
-	const page = pageOf(name);
 	const reading = page === null;
 
 	useEffect(() => {
 		// Sinon le navigateur remettrait sa propre position, calculée avant l'arrivée des images
 		window.history.scrollRestoration = 'manual';
-		const onHashChange = () => {
-			setName(episodeInUrl());
-			setResume(resuming.current ? loadProgress() : null);
-			resuming.current = false;
-		};
-		window.addEventListener('hashchange', onHashChange);
-		return () => window.removeEventListener('hashchange', onHashChange);
 	}, []);
+
+	useNavigation((path) => {
+		setResume(resuming.current ? loadProgress() : null);
+		resuming.current = false;
+		setPlace(parseWebtoon(path));
+	});
 
 	const onResume = (e) => {
 		// Ouvert dans un nouvel onglet : cette page-ci ne change pas

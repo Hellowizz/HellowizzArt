@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import './App.css';
 
 /* IMPORTS */
@@ -10,6 +10,7 @@ import BackGround from './DrawingSection.js';
 import MouseStars from './MouseStars.js';
 import EyeButton from './EyeButton.js';
 import Gallery from './Gallery.js';
+import { isGallery, useNavigation } from './navigation.js';
 
 /* IMAGES PHONE */
 import img1 from './img/water.webp';
@@ -41,37 +42,19 @@ const tabOfImgsPhone = [img1, img2, img3, img4, img5, img6, img7, img8, img9, im
 
 const tabOfImgsDesktop = [imgD1, imgD2, imgD3, imgD4, imgD5, imgD6];
 
-// Page Nosceoscenm, affichée quand l'adresse se termine par ce hash : le bouton
-// retour du navigateur fonctionne, sans configuration du serveur
-const GALLERY_HASH = '#nosceoscenm';
-// Lien de retour de la galerie. Une fois à l'accueil, il ne sert plus : on le retire de l'adresse.
-const HOME_HASH = '#accueil';
-const cleanUrl = () => {
-	if (window.location.hash === HOME_HASH) window.history.replaceState(null, '', window.location.pathname + window.location.search);
-};
-
 function App() {
 	// closed | opening | open | closing. L'accueil n'est retiré que dans l'état open :
 	// il reste visible dessous pendant que la page glisse. Pas de glissement si on
 	// arrive directement sur la page par son adresse.
-	const [gallery, setGallery] = useState(window.location.hash === GALLERY_HASH ? 'open' : 'closed');
+	const [gallery, setGallery] = useState(isGallery(window.location.pathname) ? 'open' : 'closed');
 	const isTablet = useMediaQuery({ maxDeviceWidth: 1024 });
 	const [contactOpen, setContactOpen] = useState(false);
 	const [drawingOnly, setDrawingOnly] = useState(false);
 
-	useEffect(() => {
-		cleanUrl();
-		const onHashChange = () => {
-			if (window.location.hash === GALLERY_HASH) {
-				setGallery((state) => (state === 'open' ? state : 'opening'));
-			} else {
-				setGallery((state) => (state === 'closed' ? state : 'closing'));
-				cleanUrl();
-			}
-		};
-		window.addEventListener('hashchange', onHashChange);
-		return () => window.removeEventListener('hashchange', onHashChange);
-	}, []);
+	useNavigation((path) => {
+		if (isGallery(path)) setGallery((state) => (state === 'open' ? state : 'opening'));
+		else setGallery((state) => (state === 'closed' ? state : 'closing'));
+	});
 
 	return (
 		<div className="App">

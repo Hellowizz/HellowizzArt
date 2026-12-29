@@ -383,18 +383,25 @@
 	text-align: center;
 }
 
-/* Sur téléphone, les hauteurs tombent rarement sur un nombre entier de pixels : le fond noir
-   se voyait entre deux tranches. Chacune est donc recouverte d'un pixel par la suivante. */
-.lh-pages .lh-page {
-	margin-bottom: -1px;
-}
-
 .lh-page {
 	position: relative;
 }
 
 .lh-page img {
-	position: relative; /* devant les étoiles */
+	position: relative; /* devant les étoiles et le raccord */
+}
+
+/* Sur téléphone ou avec un zoom, les hauteurs tombent rarement sur un nombre entier de pixels : le
+   fond noir se voyait entre deux tranches. Le bas de chaque image dépasse donc d'un pixel, caché
+   sous la suivante : les images ne se recouvrent pas, aucune ligne du dessin n'est perdue. */
+.lh-pages .lh-page:not(:last-child)::before {
+	content: '';
+	position: absolute;
+	bottom: -1px;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: var(--image) bottom / 100% auto no-repeat;
 }
 
 /* Image qui tarde : n'apparaît qu'après un court délai, pour ne pas clignoter quand ça va vite */
