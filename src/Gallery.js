@@ -4,6 +4,7 @@ import './Card.css';
 import './Gallery.css';
 import characters from './characters.js';
 import { COLORS } from './MouseStars.js';
+import BackArrow from './BackArrow.js';
 
 // La bande est répétée pour boucler, assez de fois pour couvrir aussi les écrans très larges.
 // Sur ordinateur, une colonne sur deux défile en sens inverse : avec 7 colonnes, le motif
@@ -24,6 +25,12 @@ const WHEEL_EASE_MS = 110;
 const WHEEL_LINE_PX = 40;
 // Pause à partir de laquelle un nouveau coup de molette compte comme un autre geste
 const WHEEL_PAUSE_MS = 200;
+// Sur ordinateur, une fois la molette arrêtée, les colonnes s'alignent sur l'image suivante,
+// ou reviennent à la précédente si on a à peine bougé (en part d'image)
+const SNAP_PAUSE_MS = 120;
+// Plus c'est grand, plus l'alignement est lent : il dure environ cinq fois ce temps
+const SNAP_EASE_MS = 260;
+const SNAP_MIN = 0.1;
 
 // Étoile : opacité, distance sur laquelle elle s'efface aux bords de l'écran,
 // rotation par pixel parcouru et distance entre deux couleurs
@@ -188,8 +195,10 @@ export default function Gallery ({ state, onSlideEnd }) {
 	// width : largeur d'une copie de la bande ; span : course de l'étoile
 	// y, targetY : position verticale et position demandée, en tours de boucle ;
 	// wheelSign : -1 si la molette agit sur une colonne en sens inverse ;
-	// heights : hauteur d'un tour pour chaque colonne, height : leur moyenne, en pixels
-	const motion = useRef({ offset: null, speed: 0, grabbed: false, lastX: 0, lastY: 0, lastTime: 0, y: 0, targetY: 0, speedY: 0, wheelSign: 1, lastWheel: 0, heights: [], height: 1, width: 1, span: 1, angle: 0, travel: 0, time: 0, held: 0, hovered: false, opacity: STAR_OPACITY, nextTwinkle: TWINKLE_MIN_MS });
+	// snapFrom : image de départ du geste en cours, null une fois les colonnes alignées ;
+	// tops : pour chaque colonne, positions des images par lesquelles elle passe pendant un tour ;
+	// height : hauteur moyenne d'un tour, en pixels
+	const motion = useRef({ offset: null, speed: 0, grabbed: false, lastX: 0, lastY: 0, lastTime: 0, y: 0, velocityY: 0, targetY: 0, speedY: 0, wheelSign: 1, lastWheel: 0, snapFrom: null, tops: [], height: 1, width: 1, span: 1, angle: 0, travel: 0, time: 0, held: 0, hovered: false, opacity: STAR_OPACITY, nextTwinkle: TWINKLE_MIN_MS });
 
 	// useLayoutEffect et non useEffect : son nettoyage a lieu dès le retrait de la page.
 	// Avec useEffect il est différé, et tick pouvait tourner une fois de trop sans la bande.
@@ -203,10 +212,14 @@ export default function Gallery ({ state, onSlideEnd }) {
 		const stackElements = [...trackRef.current.querySelectorAll('.gallery-stack')];
 
 		const measure = () => {
-			m.heights = stackElements.map(({ children }) => (
-				children[LOOP_TILES].getBoundingClientRect().top - children[0].getBoundingClientRect().top
-			));
-			m.height = m.heights.reduce((sum, height) => sum + height, 0) / m.heights.length;
+			m.tops = stackElements.map(({ children }) => {
+				const start = children[0].getBoundingClientRect().top;
+				// Ordinateur : toutes les images, pour que les colonnes s'alignent ensemble malgré
+				// leurs hauteurs différentes. Écran tactile : le début et la fin suffisent.
+				const steps = isDesktop ? Array.from({ length: LOOP_TILES + 1 }, (_, i) => i) : [0, LOOP_TILES];
+				return steps.map((i) => children[i].getBoundingClientRect().top - start);
+			});
+			m.height = m.tops.reduce((sum, tops) => sum + tops[tops.length - 1], 0) / m.tops.length;
 		};
 		measure();
 		const resizeObserver = new ResizeObserver(measure);
@@ -236,13 +249,37 @@ export default function Gallery ({ state, onSlideEnd }) {
 				m.targetY += m.speedY * dt / m.height;
 				m.speedY *= Math.exp(-dt / EASE_MS);
 			}
-			m.y += (m.targetY - m.y) * (reduceMotion ? 1 : 1 - Math.exp(-dt / WHEEL_EASE_MS));
+			if (m.snapFrom !== null && now - m.lastWheel > SNAP_PAUSE_MS && Math.abs(m.speedY) < 0.05) {
+				const position = m.targetY * LOOP_TILES;
+				const moved = position - m.snapFrom;
+				let image = m.snapFrom;
+				if (moved > SNAP_MIN) image = Math.ceil(position - SNAP_MIN);
+				if (moved < -SNAP_MIN) image = Math.floor(position + SNAP_MIN);
+				Object.assign(m, { targetY: image / LOOP_TILES, speedY: 0, snapFrom: null });
+			}
+			if (reduceMotion) {
+				m.y = m.targetY;
+			} else if (isDesktop) {
+				// Ressort amorti, sans rebond : la vitesse change toujours progressivement, donc
+				// l'alignement démarre et s'arrête en douceur
+				const stiffness = 1 / (m.snapFrom === null ? SNAP_EASE_MS : WHEEL_EASE_MS / 2);
+				const gap = m.y - m.targetY;
+				const push = (m.velocityY + stiffness * gap) * dt;
+				const damping = Math.exp(-stiffness * dt);
+				m.y = m.targetY + (gap + push) * damping;
+				m.velocityY = (m.velocityY - stiffness * push) * damping;
+			} else {
+				m.y += (m.targetY - m.y) * (1 - Math.exp(-dt / WHEEL_EASE_MS));
+			}
 			// Les colonnes n'ont pas toutes la même largeur, donc pas la même hauteur : chacune
 			// avance à sa vitesse, à peine différente, pour qu'elles bouclent toutes ensemble
 			stackElements.forEach((stack, i) => {
 				const y = isReversed(i, isDesktop) ? -m.y : m.y;
-				const loopY = y - Math.floor(y);
-				stack.style.transform = `translate3d(0, ${-loopY * m.heights[i]}px, 0)`;
+				const tops = m.tops[i];
+				const position = (y - Math.floor(y)) * (tops.length - 1);
+				const step = Math.min(Math.floor(position), tops.length - 2);
+				const top = tops[step] + (tops[step + 1] - tops[step]) * (position - step);
+				stack.style.transform = `translate3d(0, ${-top}px, 0)`;
 			});
 
 			frame = requestAnimationFrame(tick);
@@ -288,6 +325,7 @@ export default function Gallery ({ state, onSlideEnd }) {
 				m.wheelSign = isReversed(index, isDesktop) ? -1 : 1;
 			}
 			m.lastWheel = now;
+			if (isDesktop && m.snapFrom === null) m.snapFrom = Math.round(m.targetY * LOOP_TILES);
 			m.speedY = 0;
 			m.targetY += m.wheelSign * e.deltaY * unit / m.height;
 		};
@@ -376,14 +414,18 @@ export default function Gallery ({ state, onSlideEnd }) {
 		// Jamais négatif : la boucle afficherait sinon une copie à la place de l'image sélectionnée
 		motion.current.offset = Math.max(0, column.offsetLeft - (window.innerWidth - column.offsetWidth) / 2);
 		// Les images accessibles au clavier sont celles du haut de la boucle
-		Object.assign(motion.current, { y: 0, targetY: 0, speedY: 0 });
+		Object.assign(motion.current, { y: 0, velocityY: 0, targetY: 0, speedY: 0, snapFrom: null });
 	};
 
 	const onKeyDown = (e) => {
 		if (e.key === 'ArrowRight') motion.current.speed = KEY_SPEED;
 		if (e.key === 'ArrowLeft') motion.current.speed = -KEY_SPEED;
-		if (e.key === 'ArrowDown') motion.current.speedY = KEY_SPEED;
-		if (e.key === 'ArrowUp') motion.current.speedY = -KEY_SPEED;
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			const m = motion.current;
+			if (m.snapFrom === null) m.snapFrom = Math.round(m.targetY * LOOP_TILES);
+			m.lastWheel = performance.now();
+			m.speedY = e.key === 'ArrowDown' ? KEY_SPEED : -KEY_SPEED;
+		}
 	};
 
 	return (
@@ -395,16 +437,7 @@ export default function Gallery ({ state, onSlideEnd }) {
 			{/* icon-chip : même halo au survol que les icônes, voir Card.css */}
 			<div className="gallery-back icon-chip">
 				<a href="#accueil" aria-label="Retour">
-					{isDesktop ? (
-						// Flèche dodue, aux côtés bombés comme ceux de l'étoile
-						<svg width="34" height="34" viewBox="0 0 68 68" fill="currentColor" aria-hidden="true">
-							<path d="M5 34C5 29 17 12 27 7.5C32 5.3 37.5 8 38 13C38.3 17 37.5 20 36 22C42 19.5 49 19 54 20.5C60 22.3 62 27 62 34C62 41 60 45.7 54 47.5C49 49 42 48.5 36 46C37.5 48 38.3 51 38 55C37.5 60 32 62.7 27 60.5C17 56 5 39 5 34Z" />
-						</svg>
-					) : (
-						<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-							<path d="M20.5 12H4M11 4.5L3.5 12l7.5 7.5" />
-						</svg>
-					)}
+					<BackArrow />
 				</a>
 			</div>
 			<div ref={trackRef} className="gallery-track" style={haloColors} {...touchHandlers}>

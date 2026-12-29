@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './Button.css';
 import './Contact.css';
 
 export default function ContactForm({ onClose }) {
@@ -27,7 +28,7 @@ export default function ContactForm({ onClose }) {
 		return (
 			<div className="contact-form">
 				<p className="contact-status contact-sent" role="status">Message envoyé, merci !</p>
-				<button type="button" className="contact-action" onClick={onClose} autoFocus>retour</button>
+				<button type="button" className="lh-button" onClick={onClose} autoFocus>Retour</button>
 			</div>
 		);
 	}
@@ -58,9 +59,9 @@ export default function ContactForm({ onClose }) {
 				<p className="contact-status" role="alert">L'envoi a échoué, réessayez dans un instant.</p>
 			)}
 			<div className="contact-actions">
-				<button type="button" className="contact-action" onClick={onClose}>annuler</button>
-				<button type="submit" className="contact-action" disabled={!message.trim() || status === 'sending'}>
-					{status === 'sending' ? 'envoi...' : 'envoyer'}
+				<button type="button" className="lh-button" onClick={onClose}>Annuler</button>
+				<button type="submit" className="lh-button" disabled={!message.trim() || status === 'sending'}>
+					{status === 'sending' ? 'Envoi...' : 'Envoyer'}
 				</button>
 			</div>
 		</form>

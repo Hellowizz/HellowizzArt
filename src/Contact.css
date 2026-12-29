@@ -1,5 +1,4 @@
-.contact-button,
-.contact-action {
+.contact-button {
 	padding: 8px 12px;
 	border: none;
 	background: none;
@@ -9,9 +8,6 @@
 	text-shadow: 0 0 4px rgba(226, 239, 240, 0.5);
 	cursor: pointer;
 	transition: text-shadow .2s, filter .2s, opacity .2s;
-}
-
-.contact-button {
 	position: relative;
 	margin-top: 20px;
 	text-decoration: underline;
@@ -19,8 +15,7 @@
 	text-underline-offset: 6px;
 }
 
-.contact-button:hover,
-.contact-action:hover:not(:disabled) {
+.contact-button:hover {
 	text-shadow: 0 0 10px #ffffff;
 }
 
@@ -75,12 +70,12 @@
 }
 
 .contact-button:focus-visible,
-.contact-action:focus-visible {
+.contact-form .lh-button:focus-visible {
 	outline: 1px solid white;
 	outline-offset: 2px;
 }
 
-.contact-action:disabled {
+.contact-form .lh-button:disabled {
 	opacity: .4;
 	cursor: default;
 }

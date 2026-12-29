@@ -1,13 +1,5 @@
 /* Page du webtoon (/linkedhaters), voir LinkedHaters.js */
 .lh {
-	/* Les halos prennent tour à tour ces couleurs : celles des étoiles du curseur (voir MouseStars.js),
-	   comme sur les images de la galerie, et une version plus vive pour le tour du halo */
-	--jaune: #fff3a3;
-	--jaune-vif: #ffd83d;
-	--rose: #ffc2ea;
-	--rose-vif: #ff5cc8;
-	--bleu: #a8e6ff;
-	--bleu-vif: #3fb4ff;
 	min-height: 100%;
 	color: white;
 	font-family: gobold;
@@ -31,7 +23,15 @@
 	/* Ce qui reste de l'écran une fois trois épisodes affichés (--list : leur hauteur, marges comprises) */
 	--list: 390px;
 	--header: clamp(200px, min(42vw, 100vh - var(--list)), 500px);
-	position: relative;
+	/* Hauteur du logo au départ, puis dans la bannière rétrécie, et hauteur de celle-ci */
+	--logo: calc(var(--header) * .52);
+	--logo-small: 88px;
+	/* Rétréci, le logo remonte : ses lettres arrivent à peu près à hauteur de la maison */
+	--logo-lift: 14px;
+	--bar: calc(108px + env(safe-area-inset-top));
+	box-sizing: border-box;
+	/* Même avec peu d'épisodes, la bannière peut rétrécir jusqu'au bout */
+	min-height: calc(100vh + var(--header) - var(--bar));
 	isolation: isolate;
 	padding-bottom: 60px;
 }
@@ -41,14 +41,90 @@
 	--list: 452px;
 }
 
-/* Le dessin, derrière le titre et le début de la liste. Il descend plus bas que l'en-tête et
-   s'efface vers le noir par paliers de plus en plus doux : un dégradé simple laisse voir sa fin. */
-.lh-home::before {
-	content: '';
-	position: absolute;
+/* Le titre, en bas du dessin pour ne pas cacher les visages. sticky avec un top négatif : l'en-tête
+   suit le défilement, puis s'arrête quand il ne dépasse plus que de la hauteur --bar. */
+.lh-header {
+	position: sticky;
+	top: calc(var(--bar) - var(--header));
+	z-index: 6;
+	display: flex;
+	align-items: flex-end;
+	min-height: var(--bar);
+	height: var(--header);
+	padding: 0 16px 10px;
+	box-sizing: border-box;
+	pointer-events: none;
+}
+
+.lh-header-title {
+	margin: 0 auto;
+	transform-origin: bottom;
+	will-change: transform;
+}
+
+/* z-index : garde les halos derrière le logo, mais devant le dessin */
+.lh-logo {
+	position: relative;
+	z-index: 0;
+	height: var(--logo);
+	aspect-ratio: 968 / 479;
+}
+
+/* Le fichier est noir : invert le passe en blanc */
+.lh-logo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	filter: invert(1);
+}
+
+.lh-logo .title-glow {
+	filter: invert(1) drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 9px var(--glow)) drop-shadow(0 0 22px var(--halo));
+}
+
+/* Le dessin, fixé en haut de l'écran. Les transform et l'opacity sont réglés pendant le
+   défilement, voir Header dans LinkedHaters.js. */
+.lh-banner {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	overflow: hidden;
+}
+
+/* Derrière les épisodes : descend plus bas que l'en-tête */
+.lh-banner-back {
 	z-index: -1;
+	height: calc(var(--header) * 1.4);
+}
+
+/* Devant les épisodes, à la taille de la bannière rétrécie : ils s'effacent en arrivant au bord */
+.lh-banner-front {
+	z-index: 5;
+	height: calc(var(--bar) + 24px);
+	opacity: 0;
+	pointer-events: none;
+	will-change: opacity;
+	-webkit-mask-image: linear-gradient(to top, transparent, black 24px);
+	mask-image: linear-gradient(to top, transparent, black 24px);
+}
+
+.lh-banner img {
+	display: block;
+	width: 100%;
+	height: calc(var(--header) * 1.4);
+	object-fit: cover;
+	object-position: 50% 47%;
+	will-change: transform;
+}
+
+/* S'efface vers le noir par paliers de plus en plus doux : un dégradé simple laisse voir sa fin */
+.lh-banner-fade {
+	position: absolute;
 	inset: 0 0 auto;
 	height: calc(var(--header) * 1.4);
+	transform-origin: top;
+	will-change: transform;
 	background: linear-gradient(to bottom,
 		rgba(0, 0, 0, .05) 0%,
 		rgba(0, 0, 0, .1) 28%,
@@ -58,22 +134,20 @@
 		rgba(0, 0, 0, .75) 75%,
 		rgba(0, 0, 0, .89) 84%,
 		rgba(0, 0, 0, .97) 93%,
-		black 100%), 50% 47%/cover no-repeat url('./img/LinkedHatersBann.webp');
+		black 100%);
 }
 
-.lh-header {
-	display: flex;
-	align-items: flex-end;
-	min-height: var(--header);
-	padding: 0 16px 16px;
-	box-sizing: border-box;
-	text-align: center;
+.lh-banner-front .lh-banner-fade {
+	height: calc(var(--bar) * 1.4);
 }
 
-/* En bas du dessin, pour ne pas cacher les visages */
-.lh-header .title {
-	margin: 0 auto;
-	line-height: 1;
+/* Le noir sous le dégradé ; 1 px de recouvrement, pour ne pas laisser de trait entre les deux */
+.lh-banner-black {
+	position: absolute;
+	inset: calc(100% - 1px) 0 auto;
+	height: 100%;
+	background: black;
+	will-change: transform;
 }
 
 .lh-resume {
@@ -86,7 +160,8 @@
 	margin: 24px auto 0;
 	padding: 0 16px;
 	list-style: none;
-	scroll-margin-top: 16px;
+	/* En changeant de page : sous la bannière rétrécie */
+	scroll-margin-top: calc(var(--bar) + 24px);
 }
 
 .lh-episodes li {
@@ -100,6 +175,8 @@
 	padding: 12px 8px;
 	text-shadow: 0 0 4px rgba(226, 239, 240, 0.5);
 	transition: background-color .25s;
+	/* Au clavier, l'épisode sélectionné n'est pas caché par la bannière */
+	scroll-margin-top: calc(var(--bar) + 24px);
 }
 
 /* Vignettes toutes au même format ; une couverture d'une autre forme est recadrée au centre */
@@ -182,6 +259,13 @@
 
 /* Téléphone : la date passe sous le titre */
 @media (max-width: 580px) {
+	.lh-home {
+		--logo: calc(var(--header) * .62);
+		--logo-small: 62px;
+		--logo-lift: 8px;
+		--bar: calc(80px + env(safe-area-inset-top));
+	}
+
 	.lh-episode {
 		display: grid;
 		grid-template-columns: auto 1fr;
@@ -236,16 +320,12 @@
 	background: white;
 }
 
-/* La maison : toujours en haut de l'écran dans la liste, au bout de la barre pendant la lecture */
+/* La maison : exactement au même endroit dans la liste et au bout de la barre de lecture (.lh-bar) */
 .lh-home > .lh-home-link {
 	position: fixed;
-	top: calc(14px + env(safe-area-inset-top));
-	left: calc(14px + env(safe-area-inset-left));
+	top: env(safe-area-inset-top);
+	right: calc(12px + env(safe-area-inset-right));
 	z-index: 10;
-	padding: 10px;
-	border: 1px solid rgba(255, 255, 255, .6);
-	border-radius: 50%;
-	background: rgba(0, 0, 0, .5); /* lisible même sur une partie claire du dessin */
 }
 
 .lh-home-link svg {
@@ -260,7 +340,7 @@
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	padding: env(safe-area-inset-top) 12px 0;
+	padding: env(safe-area-inset-top) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
 	background: rgba(0, 0, 0, .85);
 }
 
@@ -279,6 +359,11 @@
 	display: flex;
 	padding: 12px;
 	font-size: 24px;
+}
+
+/* Flèche de 34 px (voir BackArrow.js), avec ses marges : même zone cliquable que la maison */
+.lh-bar > .lh-back:first-child {
+	padding: 7px;
 }
 
 /* Les tranches d'une page se touchent, sans aucun espace */
@@ -326,78 +411,6 @@
 
 	.lh-nav-full span {
 		display: none;
-	}
-}
-
-/* Tous les boutons : ceux de la pagination sont des liens pour les épisodes, des boutons
-   pour les commentaires, qui changent de page sans changer d'adresse */
-.lh-button,
-.lh-pagination a,
-.lh-pagination button {
-	box-sizing: border-box;
-	display: inline-flex;
-	align-items: center;
-	border: 1px solid rgba(255, 255, 255, .5);
-	border-radius: 22px;
-	color: white;
-	font: inherit;
-	font-size: 15px;
-	background: none;
-	cursor: pointer;
-	transition: border-color .25s;
-}
-
-.lh-button {
-	gap: 8px;
-	padding: 10px 20px;
-}
-
-/* Au survol, un halo qui respire en changeant de couleur, comme les images de la galerie
-   (tile-breathe, voir Gallery.css) */
-@media (hover: hover) and (pointer: fine) {
-	.lh-button:hover:not(:disabled),
-	.lh-pagination a:hover,
-	.lh-pagination button:hover,
-	.lh-home > .lh-home-link:hover {
-		border-color: white;
-	}
-
-	.lh-button:hover:not(:disabled),
-	.lh-pagination a:hover,
-	.lh-pagination button:hover,
-	.lh-home > .lh-home-link:hover,
-	.lh-bar .lh-back:hover svg {
-		filter: drop-shadow(0 0 2px var(--bleu)) drop-shadow(0 0 8px var(--bleu-vif));
-		animation: lh-breathe 8s ease-in-out infinite;
-	}
-}
-
-/* Quatre respirations de 2 s, une par couleur, qui change quand le halo est au plus bas */
-@keyframes lh-breathe {
-	0%, 25%, 50%, 75%, 100% {
-		filter: drop-shadow(0 0 1px rgba(255, 255, 255, .5)) drop-shadow(0 0 3px rgba(255, 255, 255, .15));
-	}
-	12.5% {
-		filter: drop-shadow(0 0 2px var(--jaune)) drop-shadow(0 0 8px var(--jaune-vif));
-	}
-	37.5% {
-		filter: drop-shadow(0 0 2px var(--rose)) drop-shadow(0 0 8px var(--rose-vif));
-	}
-	62.5% {
-		filter: drop-shadow(0 0 2px var(--bleu)) drop-shadow(0 0 8px var(--bleu-vif));
-	}
-	87.5% {
-		filter: drop-shadow(0 0 2px white) drop-shadow(0 0 8px white);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.lh .lh-button:hover,
-	.lh .lh-pagination a:hover,
-	.lh .lh-pagination button:hover,
-	.lh .lh-home-link:hover,
-	.lh .lh-back:hover svg {
-		animation: none;
 	}
 }
 

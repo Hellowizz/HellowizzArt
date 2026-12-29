@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './Card.css';
+import './Button.css';
 import './LinkedHaters.css';
-import ShiningTitle from './ShiningTitle.js';
+import './ShiningTitle.css';
 import MouseStars from './MouseStars.js';
 import Comments from './Comments.js';
 import Arrow from './Arrow.js';
+import BackArrow from './BackArrow.js';
 import White from './img/white.png';
 import Transition from './img/transition.png';
 import End from './img/fin.png';
+import Logo from './img/LHLogo.svg';
+import Banner from './img/LinkedHatersBann.webp';
 import { countView, fetchEpisode, fetchEpisodes } from './clipizzu.js';
 import { forgetProgress, loadProgress, loadRead, restoreProgress, saveIfRead, saveProgress } from './progress.js';
 
@@ -77,6 +81,93 @@ const useLoad = (load) => {
 	return { ...state, retry: () => setAttempt((n) => n + 1) };
 };
 
+// Le logo, avec les mêmes halos de couleur que les titres du site : un calque par couleur
+// (.title-glow, voir ShiningTitle.css), dont la lueur suit la forme du dessin
+function ShiningLogo () {
+	return (
+		<div className="lh-logo">
+			{[1, 2, 3, 4, 5].map((id) => <img key={id} className="title-glow" src={Logo} alt="" aria-hidden="true" />)}
+			<img src={Logo} alt="Linked Haters" />
+		</div>
+	);
+}
+
+// Bannière de la liste, fixée en haut de l'écran : elle rétrécit pendant le début du défilement,
+// jusqu'à ne garder que le titre, puis les épisodes passent dessous.
+// Le dessin est affiché deux fois, exactement au même endroit : derrière les épisodes, où il se
+// fond dans le noir, et devant, pour les cacher quand ils arrivent au titre.
+// Pour rester fluide, le défilement ne change que des transform et des opacity : tout le reste
+// (hauteurs, masques, dégradés) obligerait le navigateur à redessiner la bannière à chaque image.
+function Header () {
+	const headerRef = useRef(null);
+	const titleRef = useRef(null);
+	const backRef = useRef(null);
+	const frontRef = useRef(null);
+	const fadeRef = useRef(null);
+	const blackRef = useRef(null);
+
+	useLayoutEffect(() => {
+		const header = headerRef.current;
+		const images = [backRef.current, frontRef.current].map((banner) => banner.querySelector('img'));
+		let full; // hauteur de la bannière entière
+		let bar; // et une fois rétrécie
+		let titleScale;
+		let titleLift;
+
+		const update = () => {
+			const distance = full - bar;
+			const progress = distance > 0 ? Math.min(Math.max(window.scrollY / distance, 0), 1) : 1;
+			const ratio = 1 - progress * (1 - bar / full); // hauteur actuelle / hauteur entière
+			// Le dessin remonte un peu, pour laisser les regards dans la bannière rétrécie
+			images.forEach((image) => { image.style.transform = `translate3d(0, ${-.2 * full * progress}px, 0)`; });
+			// Le dégradé s'aplatit, et le noir qui le suit remonte avec lui
+			fadeRef.current.style.transform = `scale3d(1, ${ratio}, 1)`;
+			blackRef.current.style.transform = `translate3d(0, ${1.4 * full * (ratio - 1)}px, 0)`;
+			titleRef.current.style.transform = `translateY(${-titleLift * progress}px) scale(${1 - (1 - titleScale) * progress})`;
+			// Utile seulement quand les épisodes arrivent au titre, à la fin du rétrécissement
+			frontRef.current.style.opacity = Math.max(0, (progress - .7) / .3);
+			// Ce qui est caché dessous (« Reprendre la lecture », épisodes) ne doit pas être cliquable
+			frontRef.current.style.pointerEvents = progress > .7 ? 'auto' : 'none';
+		};
+		const measure = () => {
+			const style = getComputedStyle(header);
+			full = header.offsetHeight;
+			bar = parseFloat(style.minHeight);
+			titleScale = parseFloat(style.getPropertyValue('--logo-small')) / titleRef.current.offsetHeight;
+			titleLift = parseFloat(style.getPropertyValue('--logo-lift'));
+			update();
+		};
+		measure();
+		window.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', measure);
+		// La hauteur change aussi avec le bouton « Reprendre la lecture »
+		const observer = new ResizeObserver(measure);
+		observer.observe(header);
+		return () => {
+			window.removeEventListener('scroll', update);
+			window.removeEventListener('resize', measure);
+			observer.disconnect();
+		};
+	}, []);
+
+	return (
+		<>
+			<div className="lh-banner lh-banner-back" aria-hidden="true" ref={backRef}>
+				<img src={Banner} alt="" />
+				<div className="lh-banner-fade" ref={fadeRef} />
+				<div className="lh-banner-black" ref={blackRef} />
+			</div>
+			<div className="lh-banner lh-banner-front" aria-hidden="true" ref={frontRef}>
+				<img src={Banner} alt="" />
+				<div className="lh-banner-fade" />
+			</div>
+			<header className="lh-header" ref={headerRef}>
+				<div className="lh-header-title" ref={titleRef}><ShiningLogo /></div>
+			</header>
+		</>
+	);
+}
+
 // Une ligne par épisode, du plus récent au plus ancien, comme sur Webtoon
 // Coche posée sur la vignette d'un épisode lu
 function ReadMark () {
@@ -108,9 +199,7 @@ function EpisodeList ({ episodes, failed, retry, page, onResume }) {
 	return (
 		<main className={canResume ? 'lh-home lh-home-resume' : 'lh-home'}>
 			<HomeLink />
-			<header className="lh-header">
-				<ShiningTitle text="LINKED HATERS" />
-			</header>
+			<Header />
 			{canResume && (
 				<div className="lh-resume">
 					<a className="lh-button" href={linkTo(saved.name)} onClick={onResume}>Reprendre la lecture <Arrow /></a>
@@ -216,7 +305,7 @@ function Reader ({ name, episodes, resume }) {
 	return (
 		<main className="lh-reader">
 			<header className="lh-bar">
-				<a href={list} className="lh-back" aria-label="Tous les épisodes"><Arrow back /></a>
+				<a href={list} className="lh-back" aria-label="Tous les épisodes"><BackArrow /></a>
 				<h1>{titleOf(name)}</h1>
 				<HomeLink />
 			</header>

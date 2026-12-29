@@ -1,0 +1,82 @@
+/* Boutons de /linkedhaters et du formulaire de contact de l'accueil */
+:root {
+	/* Les halos prennent tour à tour ces couleurs : celles des étoiles du curseur (voir MouseStars.js),
+	   comme sur les images de la galerie, et une version plus vive pour le tour du halo */
+	--jaune: #fff3a3;
+	--jaune-vif: #ffd83d;
+	--rose: #ffc2ea;
+	--rose-vif: #ff5cc8;
+	--bleu: #a8e6ff;
+	--bleu-vif: #3fb4ff;
+}
+
+/* Tous les boutons : ceux de la pagination sont des liens pour les épisodes, des boutons
+   pour les commentaires, qui changent de page sans changer d'adresse */
+.lh-button,
+.lh-pagination a,
+.lh-pagination button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	border: 1px solid rgba(255, 255, 255, .5);
+	border-radius: 22px;
+	color: white;
+	font: inherit;
+	font-size: 15px;
+	background: none;
+	cursor: pointer;
+	transition: border-color .25s;
+}
+
+.lh-button {
+	gap: 8px;
+	padding: 10px 20px;
+}
+
+/* Au survol, un halo qui respire en changeant de couleur, comme les images de la galerie
+   (tile-breathe, voir Gallery.css) */
+@media (hover: hover) and (pointer: fine) {
+	.lh-button:hover:not(:disabled),
+	.lh-pagination a:hover,
+	.lh-pagination button:hover {
+		border-color: white;
+	}
+
+	.lh-button:hover:not(:disabled),
+	.lh-pagination a:hover,
+	.lh-pagination button:hover,
+	.lh-home > .lh-home-link:hover,
+	.lh-bar .lh-back:hover svg {
+		filter: drop-shadow(0 0 2px var(--bleu)) drop-shadow(0 0 8px var(--bleu-vif));
+		animation: lh-breathe 8s ease-in-out infinite;
+	}
+}
+
+/* Quatre respirations de 2 s, une par couleur, qui change quand le halo est au plus bas */
+@keyframes lh-breathe {
+	0%, 25%, 50%, 75%, 100% {
+		filter: drop-shadow(0 0 1px rgba(255, 255, 255, .5)) drop-shadow(0 0 3px rgba(255, 255, 255, .15));
+	}
+	12.5% {
+		filter: drop-shadow(0 0 2px var(--jaune)) drop-shadow(0 0 8px var(--jaune-vif));
+	}
+	37.5% {
+		filter: drop-shadow(0 0 2px var(--rose)) drop-shadow(0 0 8px var(--rose-vif));
+	}
+	62.5% {
+		filter: drop-shadow(0 0 2px var(--bleu)) drop-shadow(0 0 8px var(--bleu-vif));
+	}
+	87.5% {
+		filter: drop-shadow(0 0 2px white) drop-shadow(0 0 8px white);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lh-button:hover:not(:disabled),
+	.lh .lh-pagination a:hover,
+	.lh .lh-pagination button:hover,
+	.lh .lh-home-link:hover,
+	.lh .lh-back:hover svg {
+		animation: none;
+	}
+}
