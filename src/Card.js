@@ -4,7 +4,7 @@ import './Contact.css';
 import ShiningTitle from './ShiningTitle.js';
 import ContactForm from './ContactForm.js';
 import IconLink from './IconLink.js';
-import { GALLERY, INSTAGRAM } from './navigation.js';
+import { GALLERY, INSTAGRAM, WEBTOON } from './navigation.js';
 import { preloadCharacters } from './characters.js';
 
 /* IMPORTS */
@@ -12,6 +12,7 @@ import { useMediaQuery } from 'react-responsive'
 
 /* IMAGES */
 import Instagram from './img/icons/instagram.svg';
+import LinkedHaters from './img/icons/linkedhaters.svg';
 import Webtoon from './img/icons/webtoon.svg';
 import MangaDraft from './img/icons/mangadraft.svg';
 import Youtube from './img/icons/youtube.svg';
@@ -19,6 +20,9 @@ import Tiktok from './img/icons/tiktok.svg';
 import Toyhouse from './img/icons/toyhouse.svg';
 import Lemoon from './img/icons/lemoon.svg';
 import Profil from './img/icons/profil.svg';
+
+// Lien vers /linkedhaters, prêt mais caché : passer à true pour l'afficher
+const SHOW_LINKED_HATERS = false;
 
 // Trois étoiles, de la plus proche du texte (grande) à la plus éloignée (petite)
 function Stars ({ side }) {
@@ -114,6 +118,7 @@ export default function Card ({ hidden, contactOpen, onContactOpen, onContactClo
 			</div>
 
 			<Section title="Lire mon webtoon sur">
+				{SHOW_LINKED_HATERS && <IconLink name="hellowizz.fr/linkedhaters" href={WEBTOON} src={LinkedHaters} height={isMobile ? '34px' : '48px'} imgStyle={{ marginRight: '-2px' }} />}
 				<IconLink name="webtoon" href="https://www.webtoons.com/fr/challenge/linked-haters/list?title_no=461285" src={Webtoon} height={isMobile ? '25px' : '33px'} />
 				<IconLink name="mangadraft" href="https://www.mangadraft.com/user/hellowizz" src={MangaDraft} height={isMobile ? '15px' : '30px'} />
 				<IconLink name="lemoon" href="https://lemoon.io/series/1685466737-linked-haters" src={Lemoon} height={isMobile ? '15px' : '30px'} />

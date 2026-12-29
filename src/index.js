@@ -5,8 +5,7 @@ import App from './App';
 import { isWebtoon, startNavigation } from './navigation.js';
 import reportWebVitals from './reportWebVitals';
 
-// Page du webtoon, pas encore annoncée : aucun lien n'y mène. Chargée à part, elle
-// n'alourdit pas l'accueil. Voir aussi scripts/linked-haters.js.
+// Page du webtoon, pas encore annoncée : son lien est caché sur l'accueil (voir Card.js). Chargée à part, elle n'alourdit pas l'accueil. Voir aussi scripts/linked-haters.js.
 const LinkedHaters = lazy(() => import('./LinkedHaters.js'));
 startNavigation();
 const isLinkedHaters = isWebtoon(window.location.pathname);
