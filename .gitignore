@@ -24,3 +24,8 @@ yarn-error.log*
 
 # adresse de contact (dépôt public)
 /public/contact-config.php
+
+# déploiement, gardé en local seulement
+/.deploy-login
+/scripts/deploy.js
+/scripts/deploy-password.sh
