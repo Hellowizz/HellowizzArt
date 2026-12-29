@@ -44,6 +44,11 @@ const tabOfImgsDesktop = [imgD1, imgD2, imgD3, imgD4, imgD5, imgD6];
 // Page Nosceoscenm, affichée quand l'adresse se termine par ce hash : le bouton
 // retour du navigateur fonctionne, sans configuration du serveur
 const GALLERY_HASH = '#nosceoscenm';
+// Lien de retour de la galerie. Une fois à l'accueil, il ne sert plus : on le retire de l'adresse.
+const HOME_HASH = '#accueil';
+const cleanUrl = () => {
+	if (window.location.hash === HOME_HASH) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+};
 
 function App() {
 	// closed | opening | open | closing. L'accueil n'est retiré que dans l'état open :
@@ -55,11 +60,13 @@ function App() {
 	const [drawingOnly, setDrawingOnly] = useState(false);
 
 	useEffect(() => {
+		cleanUrl();
 		const onHashChange = () => {
 			if (window.location.hash === GALLERY_HASH) {
 				setGallery((state) => (state === 'open' ? state : 'opening'));
 			} else {
 				setGallery((state) => (state === 'closed' ? state : 'closing'));
+				cleanUrl();
 			}
 		};
 		window.addEventListener('hashchange', onHashChange);

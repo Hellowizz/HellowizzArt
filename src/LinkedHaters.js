@@ -237,6 +237,22 @@ function EpisodeList ({ episodes, failed, retry, page, onResume }) {
 	);
 }
 
+// Fond gris et quatre étoiles qui tournent, à la place d'une image qui tarde
+const Loader = () => <div className="lh-loader" aria-hidden="true"><span /><span /><span /><span /></div>;
+
+// Image d'un épisode. Les étoiles sont dessous : l'image les recouvre en arrivant.
+function Page ({ alt, src, ...props }) {
+	const [done, setDone] = useState(false); // chargée, ou en échec : le texte alternatif s'affiche
+
+	return (
+		<div className="lh-page">
+			{!done && <Loader />}
+			{/* src en dernier : avant loading, certains navigateurs chargeraient tout d'un coup */}
+			<img alt={alt} {...props} onLoad={() => setDone(true)} onError={() => setDone(true)} src={src} />
+		</div>
+	);
+}
+
 // resume : position à retrouver, en rechargeant la page ou avec « Reprendre la lecture ».
 // Sinon, l'épisode commence au début.
 function Reader ({ name, episodes, resume }) {
@@ -312,19 +328,22 @@ function Reader ({ name, episodes, resume }) {
 			{failed && <Message onRetry={retry}>Impossible de charger cet épisode.</Message>}
 			{!failed && episode === undefined && <Message>Chargement…</Message>}
 			{episode === null && <Message>Cet épisode n’existe pas, ou n’est pas encore sorti.</Message>}
+			{/* TEMPORAIRE : exemple d'image en chargement, pour régler son apparence. Seulement en local. */}
+			{process.env.NODE_ENV === 'development' && episode && (
+				<div className="lh-pages"><div className="lh-page" style={{ aspectRatio: '800 / 500' }}><Loader /></div></div>
+			)}
 			{episode && (
 				<div className="lh-pages" ref={pagesRef}>
 					{episode.pages.map(({ url, width, height }, i) => (
-						// loading avant src : sinon certains navigateurs chargent tout d'un coup
-						<img key={url} loading={i < 3 ? 'eager' : 'lazy'} src={url} width={width} height={height} alt={`${i + 1} sur ${episode.pages.length}`} />
+						<Page key={url} loading={i < 3 ? 'eager' : 'lazy'} src={url} width={width} height={height} alt={`${i + 1} sur ${episode.pages.length}`} />
 					))}
 				</div>
 			)}
 			{/* À la fin de chaque épisode ; le dégradé remplace le blanc si l'épisode finit sur du noir (réglé dans Clipizzu). En dehors des pages : la progression et « déjà lu » ne concernent que le dessin */}
 			{episode && episode.pages.length > 0 && (
 				<div className="lh-end">
-					<img loading="lazy" src={episode.darkEnd ? Transition : White} width="800" height="1000" alt="" />
-					<img loading="lazy" src={End} width="800" height="1003" alt="Pour plus d’actualités sur Linked Haters, n’hésitez pas à me suivre sur les réseaux sociaux ! Tous ces liens sont disponibles sur hellowizz.fr. Je suis surtout active en story Instagram !" />
+					<Page loading="lazy" src={episode.darkEnd ? Transition : White} width="800" height="1000" alt="" />
+					<Page loading="lazy" src={End} width="800" height="1003" alt="Pour plus d’actualités sur Linked Haters, n’hésitez pas à me suivre sur les réseaux sociaux ! Tous ces liens sont disponibles sur hellowizz.fr. Je suis surtout active en story Instagram !" />
 				</div>
 			)}
 			{episode !== undefined && (

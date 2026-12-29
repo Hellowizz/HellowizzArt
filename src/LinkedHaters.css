@@ -385,8 +385,109 @@
 
 /* Sur téléphone, les hauteurs tombent rarement sur un nombre entier de pixels : le fond noir
    se voyait entre deux tranches. Chacune est donc recouverte d'un pixel par la suivante. */
-.lh-pages img {
+.lh-pages .lh-page {
 	margin-bottom: -1px;
+}
+
+.lh-page {
+	position: relative;
+}
+
+.lh-page img {
+	position: relative; /* devant les étoiles */
+}
+
+/* Image qui tarde : n'apparaît qu'après un court délai, pour ne pas clignoter quand ça va vite */
+.lh-loader {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	background: #3d3d42;
+	content-visibility: auto; /* hors de l'écran, les étoiles ne sont pas animées */
+	animation: lh-loader-in .3s ease-out .3s backwards;
+}
+
+/* Quatre étoiles, réparties en cercle : elles arrivent en fondu, font deux tours, puis s'en vont.
+   Deux animations séparées : le tour, à vitesse constante, et l'aller-retour depuis l'extérieur. */
+.lh-loader span {
+	--angle: 0deg;
+	--rayon: 58px;
+	--couleur: var(--rose);
+	--vif: var(--rose-vif);
+	position: absolute;
+	top: calc(50% - 16px);
+	left: calc(50% - 16px);
+	width: 32px;
+	height: 32px;
+	rotate: var(--angle);
+	transform: translateX(var(--rayon));
+	animation: lh-loader-turn 4.4s linear infinite backwards, lh-loader-visit 4.4s ease-in-out infinite backwards, lh-loader-breathe 2.2s ease-in-out infinite;
+}
+
+/* La forme est à part : clip-path couperait le halo */
+.lh-loader span::before {
+	content: '';
+	display: block;
+	height: 100%;
+	background: var(--couleur);
+	clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+}
+
+.lh-loader span:nth-child(2) {
+	--angle: 90deg;
+	--couleur: var(--jaune);
+	--vif: var(--jaune-vif);
+	animation-delay: 0s, .15s, 0s; /* arrive un peu après, sans se décaler sur le cercle */
+}
+
+.lh-loader span:nth-child(3) {
+	--angle: 180deg;
+	--couleur: var(--bleu);
+	--vif: var(--bleu-vif);
+	animation-delay: 0s, .3s, 0s;
+}
+
+.lh-loader span:nth-child(4) {
+	--angle: 270deg;
+	--couleur: white;
+	--vif: white;
+	animation-delay: 0s, .45s, 0s;
+}
+
+/* Même halo que les boutons au survol (lh-breathe, voir Button.css), chaque étoile dans sa couleur */
+@keyframes lh-loader-breathe {
+	0%, 100% {
+		filter: drop-shadow(0 0 1px rgba(255, 255, 255, .5)) drop-shadow(0 0 3px rgba(255, 255, 255, .15));
+	}
+	50% {
+		filter: drop-shadow(0 0 2px var(--couleur)) drop-shadow(0 0 8px var(--vif));
+	}
+}
+
+@keyframes lh-loader-turn {
+	from { rotate: var(--angle); }
+	to { rotate: calc(var(--angle) + 720deg); }
+}
+
+@keyframes lh-loader-visit {
+	0%, 100% {
+		opacity: 0;
+		transform: translateX(calc(var(--rayon) * 1.8)) scale(.3);
+	}
+	28%, 72% {
+		opacity: 1;
+		transform: translateX(var(--rayon));
+	}
+}
+
+@keyframes lh-loader-in {
+	from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lh-loader span {
+		animation: none;
+	}
 }
 
 .lh-nav {
