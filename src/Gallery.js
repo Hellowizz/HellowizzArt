@@ -5,8 +5,11 @@ import './Gallery.css';
 import characters from './characters.js';
 import { COLORS } from './MouseStars.js';
 
-// La bande est répétée pour boucler ; trois copies couvrent aussi les écrans très larges
-const COPIES = 3;
+// La bande est répétée pour boucler, assez de fois pour couvrir aussi les écrans très larges.
+// Sur ordinateur, une colonne sur deux défile en sens inverse : avec 7 colonnes, le motif
+// ne se répète que toutes les deux bandes, d'où une boucle deux fois plus longue.
+const TOUCH_STRIPS = { copies: 3, loop: 1 };
+const DESKTOP_STRIPS = { copies: 4, loop: 2 };
 
 // Vitesse du défilement automatique vers la gauche, en pixels par milliseconde
 const AUTO_SPEED = 0.03;
@@ -14,6 +17,13 @@ const AUTO_SPEED = 0.03;
 const EASE_MS = 400;
 // Vitesse donnée par les flèches du clavier, en pixels par milliseconde
 const KEY_SPEED = 1;
+
+// Défilement vertical : temps que met la page à rejoindre la position demandée à la molette
+const WHEEL_EASE_MS = 110;
+// Hauteur d'une ligne, pour les souris qui comptent en lignes et non en pixels
+const WHEEL_LINE_PX = 40;
+// Pause à partir de laquelle un nouveau coup de molette compte comme un autre geste
+const WHEEL_PAUSE_MS = 200;
 
 // Étoile : opacité, distance sur laquelle elle s'efface aux bords de l'écran,
 // rotation par pixel parcouru et distance entre deux couleurs
@@ -82,9 +92,26 @@ const columns = Array.from({ length: Math.floor(characters.length / 2) }, (_, co
 	const ratio = 1 / pair.reduce((sum, { width, height }) => sum + height / width, 0);
 	return {
 		ratio,
-		tiles: pair.map(({ name, src, url, width, height }) => ({ name, src, url, share: ratio * height / width })),
+		pair: pair.map(({ name, src, url, width, height }) => ({ name, src, url, tall: height / width })),
 	};
 });
+
+// En défilant vers le bas, chaque colonne laisse place à celle située 4 colonnes avant
+// elle (soit 3 après, la bande bouclant sur 7) : deux dessins identiques ne se retrouvent
+// jamais côte à côte. Au bout de 7 paires, une colonne les a toutes montrées et boucle ;
+// la première paire est répétée à la fin pour que la boucle soit invisible.
+const ROW_SHIFT = columns.length - 4;
+const makeStacks = (shift, flip) => columns.map(({ ratio }, col) => Array.from({ length: columns.length + 1 }, (_, row) => {
+	const tiles = columns[(col + row * shift) % columns.length].pair.map(({ tall, ...tile }) => ({ ...tile, row, share: ratio * tall }));
+	return flip ? tiles.reverse() : tiles;
+}).flat());
+const stacks = makeStacks(ROW_SHIFT);
+// Colonnes en sens inverse : décalage opposé, et dessins du haut et du bas intervertis,
+// sans quoi deux dessins identiques finiraient par se croiser d'une colonne à l'autre
+const reversedStacks = makeStacks(columns.length - ROW_SHIFT, true);
+const isReversed = (index, isDesktop) => isDesktop && index % 2 === 1;
+// Nombre d'images avant la boucle
+const LOOP_TILES = columns.length * 2;
 
 // Opacité du halo des images, en hexadécimal : 00 invisible, 80 moitié, ff opaque
 const HALO_ALPHA = '80';
@@ -125,27 +152,25 @@ function Tile ({ name, src, url, share, isCopy, isDesktop, onFocus }) {
 		'aria-hidden': isCopy || undefined,
 		onFocus,
 	};
-	const more = (
-		<>
-			voir plus
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-				<path d="M3 12h17M13 5l7 7-7 7" />
-			</svg>
-		</>
+	// Ordinateur : flèche en v renversé au-dessus du texte. Écran tactile : flèche à droite.
+	const arrow = (
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={isDesktop ? 2 : 3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+			<path d={isDesktop ? 'M4 16l8-8 8 8' : 'M3 12h17M13 5l7 7-7 7'} />
+		</svg>
 	);
 
 	if (isDesktop) {
 		return (
 			<a className="gallery-tile" style={style} target="_blank" rel="noopener noreferrer" {...link}>
 				{image}
-				<span className="gallery-more" aria-hidden="true">{more}</span>
+				<span className="gallery-more" aria-hidden="true">{arrow}voir plus</span>
 			</a>
 		);
 	}
 	return (
 		<div className="gallery-tile" style={style}>
 			{image}
-			<a className="gallery-more" aria-label={`Voir plus : ${name}`} {...link}>{more}</a>
+			<a className="gallery-more" aria-label={`Voir plus : ${name}`} {...link}>voir plus{arrow}</a>
 		</div>
 	);
 }
@@ -153,13 +178,18 @@ function Tile ({ name, src, url, share, isCopy, isDesktop, onFocus }) {
 export default function Gallery ({ state, onSlideEnd }) {
 	// Ordinateur : on défile avec l'étoile. Écran tactile : directement au doigt.
 	const isDesktop = useMediaQuery({ query: '(hover: hover) and (pointer: fine)' });
+	const { copies, loop } = isDesktop ? DESKTOP_STRIPS : TOUCH_STRIPS;
+	const galleryRef = useRef(null);
 	const trackRef = useRef(null);
 	const starRef = useRef(null);
 	const shapeRef = useRef(null);
 	const sparksRef = useRef(null);
 	// Dans une ref : ces valeurs changent à chaque image, sans re-rendu.
 	// width : largeur d'une copie de la bande ; span : course de l'étoile
-	const motion = useRef({ offset: null, speed: 0, grabbed: false, lastX: 0, lastTime: 0, width: 1, span: 1, angle: 0, travel: 0, time: 0, held: 0, hovered: false, opacity: STAR_OPACITY, nextTwinkle: TWINKLE_MIN_MS });
+	// y, targetY : position verticale et position demandée, en tours de boucle ;
+	// wheelSign : -1 si la molette agit sur une colonne en sens inverse ;
+	// heights : hauteur d'un tour pour chaque colonne, height : leur moyenne, en pixels
+	const motion = useRef({ offset: null, speed: 0, grabbed: false, lastX: 0, lastY: 0, lastTime: 0, y: 0, targetY: 0, speedY: 0, wheelSign: 1, lastWheel: 0, heights: [], height: 1, width: 1, span: 1, angle: 0, travel: 0, time: 0, held: 0, hovered: false, opacity: STAR_OPACITY, nextTwinkle: TWINKLE_MIN_MS });
 
 	// useLayoutEffect et non useEffect : son nettoyage a lieu dès le retrait de la page.
 	// Avec useEffect il est différé, et tick pouvait tourner une fois de trop sans la bande.
@@ -170,6 +200,17 @@ export default function Gallery ({ state, onSlideEnd }) {
 		m.speed = cruise;
 		let previous = performance.now();
 		let frame;
+		const stackElements = [...trackRef.current.querySelectorAll('.gallery-stack')];
+
+		const measure = () => {
+			m.heights = stackElements.map(({ children }) => (
+				children[LOOP_TILES].getBoundingClientRect().top - children[0].getBoundingClientRect().top
+			));
+			m.height = m.heights.reduce((sum, height) => sum + height, 0) / m.heights.length;
+		};
+		measure();
+		const resizeObserver = new ResizeObserver(measure);
+		resizeObserver.observe(trackRef.current);
 
 		const tick = (now) => {
 			const track = trackRef.current;
@@ -179,8 +220,8 @@ export default function Gallery ({ state, onSlideEnd }) {
 			const dt = Math.min(Math.max(now - previous, 0), 50);
 			previous = now;
 
-			// La bande contient plusieurs copies : on boucle sur la largeur d'une seule
-			m.width = track.getBoundingClientRect().width / COPIES;
+			m.width = track.getBoundingClientRect().width / copies;
+			const loopWidth = m.width * loop;
 			// Au départ, l'étoile est au milieu de l'écran
 			if (m.offset === null) m.offset = m.width / 2;
 
@@ -188,8 +229,21 @@ export default function Gallery ({ state, onSlideEnd }) {
 				m.speed += (cruise - m.speed) * (1 - Math.exp(-dt / EASE_MS));
 				m.offset += m.speed * dt;
 			}
-			m.offset = ((m.offset % m.width) + m.width) % m.width;
+			m.offset = ((m.offset % loopWidth) + loopWidth) % loopWidth;
 			track.style.transform = `translate3d(${-m.offset}px, 0, 0)`;
+
+			if (!m.grabbed) {
+				m.targetY += m.speedY * dt / m.height;
+				m.speedY *= Math.exp(-dt / EASE_MS);
+			}
+			m.y += (m.targetY - m.y) * (reduceMotion ? 1 : 1 - Math.exp(-dt / WHEEL_EASE_MS));
+			// Les colonnes n'ont pas toutes la même largeur, donc pas la même hauteur : chacune
+			// avance à sa vitesse, à peine différente, pour qu'elles bouclent toutes ensemble
+			stackElements.forEach((stack, i) => {
+				const y = isReversed(i, isDesktop) ? -m.y : m.y;
+				const loopY = y - Math.floor(y);
+				stack.style.transform = `translate3d(0, ${-loopY * m.heights[i]}px, 0)`;
+			});
 
 			frame = requestAnimationFrame(tick);
 			// Pas d'étoile sur écran tactile
@@ -198,7 +252,7 @@ export default function Gallery ({ state, onSlideEnd }) {
 			// Comme une barre de défilement, l'étoile va à l'inverse des images. Un tour
 			// de bande = une traversée de l'écran, puis elle réapparaît de l'autre côté.
 			m.span = track.parentElement.clientWidth - star.offsetWidth;
-			const progress = m.offset / m.width;
+			const progress = (m.offset % m.width) / m.width;
 			const x = progress * m.span;
 			const edge = Math.min(1, x / STAR_FADE_PX, (m.span - x) / STAR_FADE_PX);
 			star.style.transform = `translate3d(${x}px, 0, 0)`;
@@ -218,9 +272,35 @@ export default function Gallery ({ state, onSlideEnd }) {
 			if (!canTwinkle || m.time >= m.nextTwinkle) m.nextTwinkle = m.time + randomBetween(TWINKLE_MIN_MS, TWINKLE_MAX_MS);
 		};
 
+		// Molette ou pavé tactile. Écouteur ajouté à la main : ceux de React sont passifs et
+		// ne peuvent pas empêcher la page d'accueil, dessous, de défiler.
+		const onWheel = (e) => {
+			// Ctrl + molette, ou pincement : zoom du navigateur
+			if (e.ctrlKey) return;
+			e.preventDefault();
+			const unit = [1, WHEEL_LINE_PX, window.innerHeight][e.deltaMode];
+			// La colonne sous la souris suit la molette, ses voisines vont à l'opposé. Le choix
+			// est gardé pendant tout le geste, même si une autre colonne passe sous la souris.
+			const now = performance.now();
+			const column = e.target.closest('.gallery-column');
+			if (column && now - m.lastWheel > WHEEL_PAUSE_MS) {
+				const index = stackElements.indexOf(column.firstElementChild);
+				m.wheelSign = isReversed(index, isDesktop) ? -1 : 1;
+			}
+			m.lastWheel = now;
+			m.speedY = 0;
+			m.targetY += m.wheelSign * e.deltaY * unit / m.height;
+		};
+		const gallery = galleryRef.current;
+		gallery.addEventListener('wheel', onWheel, { passive: false });
+
 		tick(previous);
-		return () => cancelAnimationFrame(frame);
-	}, []);
+		return () => {
+			cancelAnimationFrame(frame);
+			resizeObserver.disconnect();
+			gallery.removeEventListener('wheel', onWheel);
+		};
+	}, [isDesktop, copies, loop]);
 
 	const onPointerDown = (e) => {
 		if (e.button !== 0 || !e.isPrimary) return;
@@ -242,11 +322,11 @@ export default function Gallery ({ state, onSlideEnd }) {
 		if (e.isPrimary) motion.current.grabbed = false;
 	};
 
-	// Écran tactile : la bande suit le doigt et garde un peu d'élan. Pas de capture du
+	// Écran tactile : les images suivent le doigt, dans les deux sens, et gardent un peu d'élan. Pas de capture du
 	// pointeur : elle empêcherait les appuis sur « voir plus ».
 	const onTouchDown = (e) => {
 		if (!e.isPrimary) return;
-		Object.assign(motion.current, { grabbed: true, speed: 0, lastX: e.clientX, lastTime: performance.now() });
+		Object.assign(motion.current, { grabbed: true, speed: 0, speedY: 0, targetY: motion.current.y, lastX: e.clientX, lastY: e.clientY, lastTime: performance.now() });
 	};
 
 	const onTouchMove = (e) => {
@@ -257,6 +337,11 @@ export default function Gallery ({ state, onSlideEnd }) {
 		m.offset += delta;
 		m.speed = 0.7 * m.speed + 0.3 * (delta / Math.max(now - m.lastTime, 1));
 		m.lastX = e.clientX;
+		const deltaY = m.lastY - e.clientY;
+		m.targetY += deltaY / m.height;
+		m.y = m.targetY;
+		m.speedY = 0.7 * m.speedY + 0.3 * (deltaY / Math.max(now - m.lastTime, 1));
+		m.lastY = e.clientY;
 		m.lastTime = now;
 	};
 
@@ -264,7 +349,7 @@ export default function Gallery ({ state, onSlideEnd }) {
 		const m = motion.current;
 		if (!m.grabbed || !e.isPrimary) return;
 		// Doigt immobile avant de lâcher : pas d'élan
-		if (performance.now() - m.lastTime > 80) m.speed = 0;
+		if (performance.now() - m.lastTime > 80) Object.assign(m, { speed: 0, speedY: 0 });
 		m.grabbed = false;
 	};
 
@@ -290,32 +375,46 @@ export default function Gallery ({ state, onSlideEnd }) {
 		const column = e.currentTarget.closest('.gallery-column');
 		// Jamais négatif : la boucle afficherait sinon une copie à la place de l'image sélectionnée
 		motion.current.offset = Math.max(0, column.offsetLeft - (window.innerWidth - column.offsetWidth) / 2);
+		// Les images accessibles au clavier sont celles du haut de la boucle
+		Object.assign(motion.current, { y: 0, targetY: 0, speedY: 0 });
 	};
 
 	const onKeyDown = (e) => {
 		if (e.key === 'ArrowRight') motion.current.speed = KEY_SPEED;
 		if (e.key === 'ArrowLeft') motion.current.speed = -KEY_SPEED;
+		if (e.key === 'ArrowDown') motion.current.speedY = KEY_SPEED;
+		if (e.key === 'ArrowUp') motion.current.speedY = -KEY_SPEED;
 	};
 
 	return (
 		<div
+			ref={galleryRef}
 			className={`gallery gallery-${state}`}
 			onAnimationEnd={(e) => { if (e.target === e.currentTarget) onSlideEnd(); }}
 		>
 			{/* icon-chip : même halo au survol que les icônes, voir Card.css */}
 			<div className="gallery-back icon-chip">
 				<a href="#accueil" aria-label="Retour">
-					<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-						<path d="M20.5 12H4M11 4.5L3.5 12l7.5 7.5" />
-					</svg>
+					{isDesktop ? (
+						// Flèche dodue, aux côtés bombés comme ceux de l'étoile
+						<svg width="34" height="34" viewBox="0 0 68 68" fill="currentColor" aria-hidden="true">
+							<path d="M5 34C5 29 17 12 27 7.5C32 5.3 37.5 8 38 13C38.3 17 37.5 20 36 22C42 19.5 49 19 54 20.5C60 22.3 62 27 62 34C62 41 60 45.7 54 47.5C49 49 42 48.5 36 46C37.5 48 38.3 51 38 55C37.5 60 32 62.7 27 60.5C17 56 5 39 5 34Z" />
+						</svg>
+					) : (
+						<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+							<path d="M20.5 12H4M11 4.5L3.5 12l7.5 7.5" />
+						</svg>
+					)}
 				</a>
 			</div>
 			<div ref={trackRef} className="gallery-track" style={haloColors} {...touchHandlers}>
-				{Array.from({ length: COPIES }, (_, copy) => columns.map(({ ratio, tiles }, col) => (
+				{Array.from({ length: copies }, (_, copy) => columns.map(({ ratio }, col) => (
 					<div key={`${copy}-${col}`} className="gallery-column" style={{ '--ratio': ratio }}>
-						{tiles.map((tile) => (
-							<Tile key={tile.name} {...tile} isCopy={copy > 0} isDesktop={isDesktop} onFocus={showFocused} />
-						))}
+						<div className="gallery-stack">
+							{(isReversed(copy * columns.length + col, isDesktop) ? reversedStacks : stacks)[col].map(({ row, ...tile }) => (
+								<Tile key={`${row}-${tile.name}`} {...tile} isCopy={copy > 0 || row > 0} isDesktop={isDesktop} onFocus={showFocused} />
+							))}
+						</div>
 					</div>
 				)))}
 			</div>

@@ -1,6 +1,11 @@
 // Épisodes publiés dans Clipizzu, lisibles sans mot de passe.
-// En local, `yarn start` lit le Clipizzu local.
-const BASE = process.env.NODE_ENV === 'development' ? 'http://localhost:8000' : 'https://clipizzu.hellowizz.fr';
+// En local, `yarn start` lit aussi ceux de la prod. Pour lire un Clipizzu local :
+// REACT_APP_CLIPIZZU=http://localhost:8000 yarn start
+const PROD = 'https://clipizzu.hellowizz.fr';
+const BASE = (process.env.NODE_ENV === 'development' && process.env.REACT_APP_CLIPIZZU) || PROD;
+// Données de prod lues en local : rien n'est envoyé, pour que les essais ne comptent pas
+// de vues et ne publient pas de commentaires sur le vrai site
+const READ_ONLY = process.env.NODE_ENV === 'development' && BASE === PROD;
 const WEBTOON = `${BASE}/api/public/webtoon`;
 
 const getJson = async (url) => {
@@ -28,6 +33,7 @@ export const fetchEpisode = async (name) => {
 // Compte un affichage à chaque ouverture de l'épisode, rechargements compris.
 // Un échec ne doit jamais gêner la lecture.
 export const countView = (name) => {
+	if (READ_ONLY) return;
 	fetch(`${WEBTOON}/${encodeURIComponent(name)}/views`, { method: 'POST', keepalive: true }).catch(() => {});
 };
 
@@ -43,6 +49,7 @@ export const fetchComments = async (name, number) => {
 
 // En cas de refus, le message de l'erreur est à montrer
 const send = async (url, data) => {
+	if (READ_ONLY) throw new Error('Envoi désactivé en local : ce sont les données de la prod.');
 	let response;
 	try {
 		// Envoyé comme du texte simple : le navigateur n'a pas à demander d'autorisation avant

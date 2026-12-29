@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="#fff">
   <!-- Dessiné tourné vers la droite, puis retourné vers la gauche -->
   <g transform="matrix(-1 0 0 1 40 0)">
-    <!-- Oreilles de chat -->
-    <path stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M9.4 11.5L8.6 1.6L16.6 7.2Z"/>
-    <path stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M18.4 7.2L25.6 1.6L25.8 11Z"/>
-    <!-- Cheveux (mèches de la nuque et du front), visage, cou et épaules -->
-    <path d="M5.5 39.2C5.5 34.8 8.4 32.6 12.8 31.4C13.8 30.4 14 29.4 13.9 28.3L12.2 29.5L12.4 26.8L8.6 27.8L9.2 24.4L5.4 23.8C6.8 21.8 6.8 19 6.8 16.4C6.8 10 11.6 6 17.6 6C23.6 6 27.6 9.6 29 16L26.9 14.8C26.7 15.8 26.7 16.6 26.9 17.3C27.2 18.2 27.8 18.8 28.7 19.1C29.5 19.3 29.6 20.1 29.1 20.6C28.7 21.1 28.2 21.4 27.6 21.7C28.3 22.2 28.3 22.7 27.5 23.1C27.9 23.6 27.7 24.1 27.1 24.4C27.2 25.3 27.3 26.2 27 27.2C26.7 28.3 25.8 28.6 24.8 28.2L22.4 27.5C22.2 29.2 22.4 30.5 23.6 31.2C28.4 32.4 31 34.6 31 39.2Z"/>
+    <!-- Tête, inclinée vers l'avant -->
+    <g transform="translate(-0.5 -0.5) rotate(8 17 28) translate(0.85 1.4) scale(0.95)">
+      <!-- Oreilles de chat -->
+      <path stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M9.4 11.5L8.6 1.6L16.6 7.2Z"/>
+      <path stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M18.4 7.2L25.6 1.6L25.8 11Z"/>
+      <!-- Cheveux (mèches de la nuque et du front) et visage -->
+      <path d="M13.9 28.3L12.2 29.5L12.4 26.8L8.6 27.8L9.2 24.4L5.4 23.8C6.8 21.8 6.8 19 6.8 16.4C6.8 10 11.6 6 17.6 6C23.6 6 27.6 9.6 29 16L26.9 14.8C26.7 15.8 26.7 16.6 26.9 17.3C27.2 18.2 27.8 18.8 28.7 19.1C29.5 19.3 29.6 20.1 29.3 20.7L27.2 26.8C26.7 28.2 25.8 28.6 24.8 28.2L22.4 27.5Z"/>
+    </g>
+    <!-- Cou et buste de profil : dos à gauche, poitrine à droite -->
+    <path d="M14 23C14.2 28.6 13.6 30.8 10.8 32.5C7.8 34.3 6.6 36.4 6.6 39.2H24C24.4 36.8 23.6 35 21.8 33.6C20.4 32.5 19.9 31.2 20.2 29.8C20.4 28.8 21 28.1 22 27.7L20 25Z"/>
   </g>
 </svg>

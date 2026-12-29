@@ -125,7 +125,7 @@ export default function Card ({ hidden, contactOpen, onContactOpen, onContactClo
 				<IconLink name="tiktok" href="https://www.tiktok.com/@hellowizzu" src={Tiktok} height={isMobile ? '25px' : '40px'} />
 			</Section>
 
-			<Section title="Références">
+			<Section title="Mes personnages">
 				<IconLink name="toyhouse" href="https://toyhou.se/Hellowizz/characters/folder:all" src={Toyhouse} height={isMobile ? '25px' : '40px'} />
 				<IconLink name="Nosceoscenm" href="#nosceoscenm" onEnter={preloadCharacters} src={Profil} height={isMobile ? '25px' : '40px'} />
 			</Section>
