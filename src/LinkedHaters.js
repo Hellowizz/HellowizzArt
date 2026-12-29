@@ -6,6 +6,7 @@ import MouseStars from './MouseStars.js';
 import Comments from './Comments.js';
 import Arrow from './Arrow.js';
 import White from './img/white.png';
+import Transition from './img/transition.png';
 import End from './img/fin.png';
 import { countView, fetchEpisode, fetchEpisodes } from './clipizzu.js';
 import { forgetProgress, loadProgress, loadRead, restoreProgress, saveIfRead, saveProgress } from './progress.js';
@@ -230,10 +231,10 @@ function Reader ({ name, episodes, resume }) {
 					))}
 				</div>
 			)}
-			{/* À la fin de chaque épisode. En dehors des pages : la progression et « déjà lu » ne concernent que le dessin */}
+			{/* À la fin de chaque épisode ; le dégradé remplace le blanc si l'épisode finit sur du noir (réglé dans Clipizzu). En dehors des pages : la progression et « déjà lu » ne concernent que le dessin */}
 			{episode && episode.pages.length > 0 && (
 				<div className="lh-end">
-					<img loading="lazy" src={White} width="800" height="1000" alt="" />
+					<img loading="lazy" src={episode.darkEnd ? Transition : White} width="800" height="1000" alt="" />
 					<img loading="lazy" src={End} width="800" height="1003" alt="Pour plus d’actualités sur Linked Haters, n’hésitez pas à me suivre sur les réseaux sociaux ! Tous ces liens sont disponibles sur hellowizz.fr. Je suis surtout active en story Instagram !" />
 				</div>
 			)}
