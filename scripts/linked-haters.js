@@ -4,6 +4,8 @@
 //   tant que la page n'est pas annoncée : retirer cette ligne le jour venu.
 // - build/linkedhaters/.htaccess : /linkedhaters/05 ouvre cette même page. Il ne concerne que
 //   ce dossier, le reste de l'hébergement n'est pas touché.
+// - build/static/.htaccess : les navigateurs gardent ces fichiers un an. Sans risque, car un
+//   fichier modifié change de nom. Les pages, elles, ne sont pas concernées.
 const fs = require('fs');
 const path = require('path');
 
@@ -25,4 +27,12 @@ RewriteRule ^ index.html [L]
 
 fs.mkdirSync(path.join(build, 'nosceoscenm'), { recursive: true });
 fs.writeFileSync(path.join(build, 'nosceoscenm', 'index.html'), home);
-console.log('Pages /linkedhaters et /nosceoscenm créées.');
+
+fs.writeFileSync(path.join(build, 'static', '.htaccess'), `<IfModule mod_headers.c>
+  <IfModule mod_expires.c>
+    ExpiresActive Off
+  </IfModule>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
+`);
+console.log('Pages /linkedhaters et /nosceoscenm créées, cache de static/ réglé.');

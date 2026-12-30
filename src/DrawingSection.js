@@ -8,8 +8,8 @@ const pickNextId = (currentId, length) => {
 
 export default function DrawingSection({tabImgs, duration, isTablet, fullView}) {
   const [seconds, setSeconds] = useState(0);
-  // 8 n'existe pas dans la liste desktop (6 images) : on borne l'index initial
-  const [currentImgId, setCurrentImgId] = useState(() => Math.min(8, tabImgs.length - 1));
+  // 8 n'existe pas dans la liste desktop (6 images) : on y commence par la première, très légère
+  const [currentImgId, setCurrentImgId] = useState(() => tabImgs.length > 8 ? 8 : 0);
   const [nextImgId, setNextImgId] = useState(() => pickNextId(currentImgId, tabImgs.length));
   const [timeAtTransition, setTimeAtTransition] = useState(0);
   const [imgIsInTransition, setImgIsInTransition] = useState(false);

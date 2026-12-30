@@ -11,6 +11,7 @@ import { preloadCharacters } from './characters.js';
 import { useMediaQuery } from 'react-responsive'
 
 /* IMAGES */
+import Bluesky from './img/icons/bluesky.svg';
 import Instagram from './img/icons/instagram.svg';
 import LinkedHaters from './img/icons/linkedhaters.svg';
 import Webtoon from './img/icons/webtoon.svg';
@@ -126,7 +127,7 @@ export default function Card ({ hidden, contactOpen, onContactOpen, onContactClo
 
 			<Section title="Réseaux sociaux">
 				<IconLink name="instagram" href={INSTAGRAM} src={Instagram} height={isMobile ? '25px' : '40px'} />
-				<IconLink name="bluesky" href="https://bsky.app/profile/hellowizz.bsky.social" src={'https://upload.wikimedia.org/wikipedia/commons/7/7a/Bluesky_Logo.svg'} height={isMobile ? '25px' : '40px'} imgStyle={{ filter: 'brightness(0) invert(1)' }} />
+				<IconLink name="bluesky" href="https://bsky.app/profile/hellowizz.bsky.social" src={Bluesky} height={isMobile ? '25px' : '40px'} imgStyle={{ filter: 'brightness(0) invert(1)' }} />
 				<IconLink name="youtube" href="https://www.youtube.com/channel/UCRhNX3kNMwxG5glSF5iAvLQ" src={Youtube} height={isMobile ? '19px' : '34px'} />
 				<IconLink name="tiktok" href="https://www.tiktok.com/@hellowizzu" src={Tiktok} height={isMobile ? '25px' : '40px'} />
 			</Section>
